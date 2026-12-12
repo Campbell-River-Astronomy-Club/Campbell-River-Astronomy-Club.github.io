@@ -1,0 +1,145 @@
+/* Campbell River Astronomy Club: shared chrome (header, footer, accessibility panel, splash).
+   Loaded on every page, including Project Ingress. Classes are prefixed c- so they never clash. */
+:root{
+  --c-black:#000;
+  --c-ink:#16181d;
+  --c-ink-2:#3b414d;
+  --c-muted:#5c6370;
+  --c-line:#d8dbe0;
+  --c-paper:#ffffff;
+  --c-paper-2:#f2f3f5;
+  --c-brand:#0a7489;
+  --c-brand-hover:#075a6b;
+  --c-cyan:#38d6e6;
+  --c-space:#070b10;
+  --c-sans:"IBM Plex Sans",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --c-display:"IBM Plex Sans Condensed","IBM Plex Sans",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --c-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --c-max:1280px;
+}
+
+/* ---------- accessibility modes (set on <html> by site.js) ---------- */
+html.a11y-text-lg{font-size:112.5%}
+html.a11y-text-xl{font-size:125%}
+html.a11y-font, html.a11y-font body, html.a11y-font *{font-family:"Atkinson Hyperlegible",Verdana,sans-serif !important; letter-spacing:0.01em}
+html.a11y-links a{text-decoration:underline !important; text-underline-offset:0.18em}
+html.a11y-motion *, html.a11y-motion *::before, html.a11y-motion *::after{animation:none !important; transition:none !important; scroll-behavior:auto !important}
+html.a11y-contrast{--c-ink:#000; --c-ink-2:#000; --c-muted:#000; --c-line:#000; --c-brand:#00495a; --c-brand-hover:#002f3a}
+html.a11y-contrast a{text-decoration:underline !important}
+html.a11y-contrast :focus-visible{outline:3px solid #000 !important; outline-offset:3px !important; box-shadow:0 0 0 6px #ffde00 !important}
+/* Red light mode: keeps your eyes dark-adapted at the telescope */
+html.night body{background:#000}
+/* main site: dark palette, then everything mapped to red */
+html.night{--c-paper:#000; --c-paper-2:#0a0a0a; --c-ink:#f2f2f2; --c-ink-2:#d0d0d0; --c-muted:#a8a8a8; --c-line:#2a2a2a; --c-brand:#9a9a9a; --c-brand-hover:#c8c8c8; --c-space:#000}
+html.night body:not([data-own-splash]) .page{filter:url(#nightred) brightness(0.8)}
+/* Project Ingress pages are light, so they invert first (their own stylesheet does this); keep the club chrome dark */
+html.night body[data-own-splash] .c-header, html.night body[data-own-splash] .c-subnav, html.night body[data-own-splash] .c-footer{filter:invert(1)}
+html.night .c-a11y{filter:invert(1) url(#nightred) brightness(0.85)}
+
+/* ---------- base for chrome ---------- */
+.c-skip{position:absolute; left:-9999px; top:8px; z-index:200; background:#fff; color:#000; padding:10px 14px; font:600 0.95rem var(--c-sans)}
+.c-skip:focus{left:12px}
+.c-wrap{max-width:var(--c-max); margin:0 auto; padding:0 28px}
+@media (max-width:640px){.c-wrap{padding:0 18px}}
+.c-sr{position:absolute !important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+
+/* ---------- header ---------- */
+.c-header{position:sticky; top:0; z-index:60; background:var(--c-black); color:#fff; font-family:var(--c-sans); border-bottom:1px solid #1d2128}
+.c-header .c-wrap{display:flex; align-items:center; gap:20px; height:76px}
+.c-brand{display:flex; align-items:center; gap:12px; color:#fff; text-decoration:none; flex:none}
+.c-brand img{width:46px; height:46px; display:block}
+.c-brand span{display:flex; flex-direction:column; line-height:1.05}
+.c-brand b{font:700 1.06rem/1.1 var(--c-display); letter-spacing:0.01em}
+.c-brand small{font:500 0.72rem/1.3 var(--c-mono); color:#9aa3ae; letter-spacing:0.04em; margin-top:3px}
+.c-nav{display:flex; align-items:center; gap:2px; margin-left:auto}
+.c-nav a{color:#e9ecf0; text-decoration:none; font:600 0.95rem/1 var(--c-sans); padding:10px 12px; border-radius:2px; position:relative}
+.c-nav a:hover{color:#fff; background:#15191f}
+.c-nav a[aria-current="page"]::after, .c-nav a.c-section::after{content:""; position:absolute; left:12px; right:12px; bottom:-17px; height:3px; background:var(--c-cyan)}
+.c-tools{display:flex; align-items:center; gap:8px; margin-left:6px}
+.c-iconbtn{display:inline-flex; align-items:center; justify-content:center; gap:7px; height:40px; min-width:40px; padding:0 10px; border:1px solid #2b313a; border-radius:2px; background:transparent; color:#fff; cursor:pointer; font:600 0.86rem/1 var(--c-sans)}
+.c-iconbtn:hover{border-color:#5b6572; background:#12161b}
+.c-iconbtn svg{width:20px; height:20px}
+.c-join{display:inline-flex; align-items:center; height:40px; padding:0 16px; background:#0a7489; color:#fff; text-decoration:none; font:600 0.92rem/1 var(--c-sans); border-radius:2px}
+.c-join:hover{background:#0b8aa1; color:#fff}
+.c-menu-btn{display:none}
+.c-header :focus-visible{outline:2px solid var(--c-cyan); outline-offset:2px}
+@media (max-width:1100px){
+  .c-nav{display:none; position:absolute; left:0; right:0; top:76px; background:#000; flex-direction:column; align-items:stretch; padding:8px 18px 18px; border-bottom:1px solid #1d2128}
+  .c-nav.open{display:flex}
+  .c-nav a{padding:14px 6px; font-size:1.05rem; border-bottom:1px solid #1a1e24}
+  .c-nav a[aria-current="page"]::after, .c-nav a.c-section::after{left:0; right:auto; top:12px; bottom:12px; width:3px; height:auto}
+  .c-nav a[aria-current="page"], .c-nav a.c-section{padding-left:14px}
+  .c-menu-btn{display:inline-flex}
+  .c-tools{margin-left:auto}
+}
+@media (max-width:520px){.c-brand small{display:none} .c-join{display:none} .c-a11y-label{display:none} .c-header .c-wrap{gap:10px} .c-brand{flex:1; min-width:0} .c-brand img{width:40px;height:40px} .c-brand b{font-size:0.98rem; white-space:normal}}
+
+/* sub navigation (Project Ingress) */
+.c-subnav{background:#0d1117; border-bottom:1px solid #1d2128; font-family:var(--c-sans); position:sticky; top:76px; z-index:55}
+.c-subnav .c-wrap{display:flex; align-items:center; gap:4px; height:52px; overflow-x:auto; scrollbar-width:none}
+.c-subnav .c-wrap::-webkit-scrollbar{display:none}
+.c-subnav .c-sub-title{color:#fff; font:700 0.98rem/1 var(--c-display); margin-right:14px; white-space:nowrap; text-decoration:none; display:flex; align-items:center; gap:8px}
+.c-subnav .c-sub-title img{width:24px; height:24px}
+.c-subnav a.c-sub{color:#b9c1cc; text-decoration:none; font:500 0.88rem/1 var(--c-sans); padding:9px 10px; white-space:nowrap; border-radius:2px}
+.c-subnav a.c-sub:hover{color:#fff; background:#1a2029}
+.c-subnav a.c-sub[aria-current="page"]{color:#fff; box-shadow:inset 0 -2px 0 var(--c-cyan)}
+.c-subnav .c-sub-end{margin-left:auto; display:flex; gap:8px; align-items:center}
+
+/* ---------- breadcrumb ---------- */
+.c-crumbs{font:500 0.82rem/1.4 var(--c-mono); color:#9aa3ae; letter-spacing:0.02em}
+.c-crumbs a{color:inherit; text-decoration:none}
+.c-crumbs a:hover{color:#fff; text-decoration:underline}
+
+/* ---------- footer ---------- */
+.c-footer{background:var(--c-black); color:#c7cdd5; font-family:var(--c-sans); padding:64px 0 28px; margin-top:0}
+.c-foot-top{display:grid; grid-template-columns:minmax(260px,1.3fr) repeat(3,minmax(150px,1fr)); gap:40px; padding-bottom:44px; border-bottom:1px solid #222831}
+.c-foot-brand img{width:88px; height:88px; display:block; margin-bottom:16px}
+.c-foot-brand p{font-size:0.95rem; line-height:1.6; margin:0 0 14px; max-width:38ch; color:#aeb6c1}
+.c-foot-col h2{font:700 0.78rem/1 var(--c-mono); letter-spacing:0.1em; text-transform:uppercase; color:#fff; margin:6px 0 16px}
+.c-foot-col ul{list-style:none; margin:0; padding:0}
+.c-foot-col li{margin:0 0 11px}
+.c-foot-col a, .c-foot-brand a{color:#dfe4ea; text-decoration:none; font-size:0.95rem}
+.c-foot-col a:hover, .c-foot-brand a:hover{color:#fff; text-decoration:underline}
+.c-land{padding:26px 0; margin:0; border-bottom:1px solid #222831; font-size:0.9rem; line-height:1.6; color:#aeb6c1}
+.c-foot-bottom{display:flex; flex-wrap:wrap; align-items:center; gap:14px 26px; padding-top:22px; font-size:0.85rem; color:#98a1ad}
+.c-foot-bottom nav{display:flex; flex-wrap:wrap; gap:6px 20px}
+.c-foot-bottom a{color:#cdd3da; text-decoration:none}
+.c-foot-bottom a:hover{color:#fff; text-decoration:underline}
+.c-scode{display:inline-flex; align-items:center; gap:8px; margin-left:auto; color:#cdd3da; font-weight:600; text-decoration:none}
+.c-scode svg{width:24px; height:24px}
+.c-footer :focus-visible{outline:2px solid var(--c-cyan); outline-offset:2px}
+@media (max-width:900px){.c-foot-top{grid-template-columns:1fr 1fr} .c-foot-brand{grid-column:1/-1}}
+@media (max-width:520px){.c-foot-top{grid-template-columns:1fr} .c-scode{margin-left:0}}
+
+/* ---------- accessibility panel ---------- */
+.c-a11y{position:fixed; top:84px; right:16px; z-index:90; width:min(380px,calc(100vw - 32px)); max-height:calc(100vh - 100px); overflow:auto; background:#fff; color:#16181d; border:1px solid #c9cdd3; box-shadow:0 18px 50px rgba(0,0,0,.28); font-family:var(--c-sans); padding:20px 20px 16px; display:none}
+.c-a11y.open{display:block}
+.c-a11y h2{font:700 1.2rem/1.2 var(--c-display); margin:0 0 4px; color:#000}
+.c-a11y > p{margin:0 0 14px; font-size:0.88rem; color:#4a505b; line-height:1.5}
+.c-a11y fieldset{border:0; padding:0; margin:0 0 14px}
+.c-a11y legend{font:600 0.82rem/1 var(--c-sans); color:#000; margin-bottom:8px}
+.c-seg{display:grid; grid-template-columns:repeat(3,1fr); border:1px solid #b8bdc5}
+.c-seg button{padding:10px 6px; background:#fff; border:0; border-left:1px solid #b8bdc5; cursor:pointer; font:600 0.9rem var(--c-sans); color:#16181d}
+.c-seg button:first-child{border-left:0}
+.c-seg button[aria-pressed="true"]{background:#000; color:#fff}
+.c-toggle{display:flex; align-items:flex-start; gap:12px; width:100%; text-align:left; padding:11px 0; border:0; border-top:1px solid #e4e6ea; background:none; cursor:pointer; font-family:var(--c-sans); color:#16181d}
+.c-toggle .c-sw{flex:none; width:40px; height:24px; border-radius:12px; background:#c3c8cf; position:relative; margin-top:1px; transition:background .15s}
+.c-toggle .c-sw::after{content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; transition:transform .15s}
+.c-toggle[aria-pressed="true"] .c-sw{background:var(--c-brand)}
+.c-toggle[aria-pressed="true"] .c-sw::after{transform:translateX(16px)}
+.c-toggle b{display:block; font:600 0.95rem/1.3 var(--c-sans)}
+.c-toggle small{display:block; font-size:0.82rem; color:#555c67; line-height:1.4; margin-top:2px}
+.c-a11y-foot{display:flex; justify-content:space-between; align-items:center; gap:10px; border-top:1px solid #e4e6ea; padding-top:12px; margin-top:4px; font-size:0.85rem}
+.c-a11y-foot a{color:var(--c-brand)}
+.c-a11y-foot button{background:none; border:1px solid #b8bdc5; padding:8px 12px; cursor:pointer; font:600 0.85rem var(--c-sans)}
+.c-a11y :focus-visible{outline:2px solid var(--c-brand); outline-offset:2px}
+
+/* ---------- SCODE splash (once per visit) ---------- */
+#splash{position:fixed; inset:0; z-index:300; background:#05070c; display:grid; place-items:center; transition:opacity .45s ease}
+#splash.hide{opacity:0; pointer-events:none}
+#splash .s-in{display:flex; flex-direction:column; align-items:center; gap:14px; color:#fff; font:600 1rem var(--c-sans); letter-spacing:0.04em; animation:c-sp .7s ease both}
+#splash svg{width:110px; height:110px}
+@keyframes c-sp{from{opacity:0; transform:scale(.94)} to{opacity:1; transform:none}}
+html.no-splash #splash{display:none}
+@media (prefers-reduced-motion:reduce){#splash{display:none}}
+@media print{.c-header,.c-subnav,.c-footer,.c-a11y,#splash{display:none !important}}

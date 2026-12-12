@@ -1,0 +1,20 @@
+Copyright (c) 2026 Campbell River Astronomy Club. All rights reserved.
+
+This repository contains the source of the Campbell River Astronomy Club website
+(https://campbell-river-astronomy-club.github.io). It is published so the site can
+be hosted on GitHub Pages. Publication does not grant any licence.
+
+No permission is granted to copy, modify, distribute, republish or create derivative
+works from any part of this repository, including its text, design, code, logos and
+graphics, without prior written permission from the Campbell River Astronomy Club.
+
+Photographs are copyright their individual photographers, credited on the website,
+and are used with permission. They may not be reused without the photographer's
+written permission.
+
+Third-party components keep their own licences:
+- IBM Plex and Atkinson Hyperlegible fonts: SIL Open Font License 1.1
+- Astronomy Engine (assets/js/astronomy.min.js), by Don Cross: MIT License
+- Natural Earth map data: public domain
+
+Permission requests: campbellriverastronomyclub@gmail.com
