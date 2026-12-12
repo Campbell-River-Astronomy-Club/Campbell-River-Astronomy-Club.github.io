@@ -36,6 +36,7 @@ Forms post to a Google Apps Script web app in the club's Google account (set `FO
 
 ## Version history
 
+- 2.1 (December 12, 2026): Facebook group section on the home page and links on Join, Events and the footer; cloud forecast now lists tonight first in date order and skips hours that are over; the Clear Sky Chart reloads a fresh copy on every visit and every 15 minutes.
 - 2.0 (December 12, 2026): built-in membership, telescope loan, contact and application forms with email confirmations; Publications section with the Ingress magazine reader and newsletter archive; new photos and videos; colour-coded sky calendar; removed the opening splash.
 - 1.0 (December 12, 2026): first release.
 

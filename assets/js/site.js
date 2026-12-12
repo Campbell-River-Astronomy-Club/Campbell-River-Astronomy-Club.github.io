@@ -364,11 +364,26 @@ function initGallery(){
 /* ---------------- live data (Sky Conditions page) ---------------- */
 function initLive(){
   // refresh-stamped images
-  $$('img[data-live]').forEach(function(img){
-    var src = img.dataset.live, bust = Math.floor(Date.now() / (10*60000));
-    img.src = src + (src.indexOf('?') > -1 ? '&' : '?') + 't=' + bust;
-    img.addEventListener('error', function(){ var p = img.closest('.panel-body'); if(p) p.insertAdjacentHTML('beforeend', '<p class="t-small">This image could not be loaded right now. Try the source link below.</p>'); img.remove(); });
+  // Live images: always ask the source for a fresh copy, again every 15 minutes
+  // while the page is open, and again when the page is reopened from the back button or another tab.
+  var liveImgs = $$('img[data-live]');
+  var refreshImgs = function(){
+    liveImgs.forEach(function(img){
+      var src = img.dataset.live;
+      img.src = src + (src.indexOf('?') > -1 ? '&' : '?') + 't=' + Date.now();
+    });
+  };
+  liveImgs.forEach(function(img){
+    img.referrerPolicy = 'no-referrer';
+    img.addEventListener('error', function(){ if(img.dataset.failed) return; img.dataset.failed = '1'; var p = img.closest('.panel-body'); if(p) p.insertAdjacentHTML('beforeend', '<p class="t-small">This image could not be loaded right now. Try the source link below.</p>'); img.style.display = 'none'; });
   });
+  if(liveImgs.length){
+    refreshImgs();
+    setInterval(function(){ if(!document.hidden) refreshImgs(); }, 15*60000);
+    var lastRefresh = Date.now();
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden && Date.now() - lastRefresh > 5*60000){ lastRefresh = Date.now(); refreshImgs(); } });
+    window.addEventListener('pageshow', function(e){ if(e.persisted) refreshImgs(); });
+  }
   // observing forecast (Open-Meteo)
   var fc = document.getElementById('forecast');
   if(fc){
@@ -379,21 +394,27 @@ function initLive(){
         var hr = Number(h.time[i].slice(11,13));
         if(hr >= 20 || hr <= 3) rows.push({t:h.time[i], c:h.cloud_cover[i], l:h.cloud_cover_low[i], m:h.cloud_cover_mid[i], hi:h.cloud_cover_high[i], p:h.precipitation_probability[i]});
       }
-      var nights = {};
+      // Group hours into nights by the local calendar date the night starts on.
+      // Work on the date text directly so the browser's time zone can't shift it.
+      var nights = {}, order = [];
+      var nowKey = new Date().toLocaleString('sv-SE', {timeZone: TZ}).slice(0,13).replace(' ', 'T');
       rows.forEach(function(r){
-        var dt = new Date(r.t + ':00'); var hr = Number(r.t.slice(11,13));
-        if(hr <= 3) dt = new Date(dt.getTime() - 864e5);
-        var k = dt.toISOString().slice(0,10); (nights[k] = nights[k] || []).push(r);
+        if(r.t.slice(0,13) < nowKey) return; // hour already over
+        var hr = Number(r.t.slice(11,13)), k = r.t.slice(0,10);
+        if(hr <= 3){ var y = new Date(Date.UTC(+k.slice(0,4), +k.slice(5,7)-1, +k.slice(8,10)) - 864e5); k = y.toISOString().slice(0,10); }
+        if(!nights[k]){ nights[k] = []; order.push(k); }
+        nights[k].push(r);
       });
-      var keys = Object.keys(nights).slice(0,3);
+      order.sort();
+      var keys = order.slice(0,3);
       fc.innerHTML = keys.map(function(k){
         var n = nights[k], avg = Math.round(n.reduce(function(s,r){ return s + r.c; }, 0) / n.length);
         var verdict = avg < 25 ? 'Mostly clear' : avg < 55 ? 'Partly cloudy' : avg < 85 ? 'Mostly cloudy' : 'Overcast';
-        var d = new Date(k + 'T12:00:00');
+        var d = new Date(Date.UTC(+k.slice(0,4), +k.slice(5,7)-1, +k.slice(8,10), 12));
         var cells = n.map(function(r){ var c = r.c; var shade = Math.round(c < 50 ? 255 - c*2.6 : 118 - (c-50)*1.6);
           return '<td title="' + r.t.slice(11,16) + ': ' + c + '% cloud" style="background:rgb(' + shade + ',' + shade + ',' + Math.min(255, shade+8) + ');color:' + (c < 50 ? '#000' : '#fff') + '">' + c + '</td>'; }).join('');
         var hrs = n.map(function(r){ var hh = Number(r.t.slice(11,13)); return '<th scope="col">' + (hh === 0 ? '12a' : hh < 12 ? hh + 'a' : (hh-12) + 'p') + '</th>'; }).join('');
-        return '<div class="fc-night"><div class="fc-head"><b>' + d.toLocaleDateString('en-CA', {weekday:'long', month:'short', day:'numeric'}) + ' night</b><span>' + verdict + ', ' + avg + '% average cloud</span></div>' +
+        return '<div class="fc-night"><div class="fc-head"><b>' + d.toLocaleDateString('en-CA', {weekday:'long', month:'short', day:'numeric', timeZone:'UTC'}) + ' night</b><span>' + verdict + ', ' + avg + '% average cloud</span></div>' +
           '<table class="fc-table"><caption class="c-sr">Cloud cover percent by hour</caption><tr>' + hrs + '</tr><tr>' + cells + '</tr></table></div>';
       }).join('');
     }).catch(function(){ fc.innerHTML = '<p class="t-small">The forecast could not be loaded right now.</p>'; });

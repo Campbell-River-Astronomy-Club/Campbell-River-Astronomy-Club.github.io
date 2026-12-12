@@ -377,3 +377,7 @@ html.a11y-dark .click-load{background:#141a21}
   .reader-top h1{font-size:1.25rem}
 }
 .issue > div{min-width:0} .issue h3{overflow-wrap:break-word}
+/* Facebook group steps (v2.1) */
+.fb-steps{list-style:none; counter-reset:fb; padding:0; margin:22px 0 26px; display:grid; gap:12px}
+.fb-steps li{counter-increment:fb; display:grid; grid-template-columns:34px 1fr; gap:14px; align-items:center; line-height:1.5}
+.fb-steps li::before{content:counter(fb); display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:var(--c-brand); color:#fff; font:700 .95rem/1 var(--c-sans)}
