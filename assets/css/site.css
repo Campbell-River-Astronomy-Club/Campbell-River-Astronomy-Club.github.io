@@ -376,3 +376,4 @@ html.a11y-dark .click-load{background:#141a21}
   .reader-thumbs{flex-wrap:nowrap; overflow-x:auto; justify-content:flex-start}
   .reader-top h1{font-size:1.25rem}
 }
+.issue > div{min-width:0} .issue h3{overflow-wrap:break-word}
