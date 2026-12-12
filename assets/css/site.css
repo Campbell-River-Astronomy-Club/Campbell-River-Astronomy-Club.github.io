@@ -355,3 +355,24 @@ html.a11y-dark .click-load{background:#141a21}
 @media (max-width:760px){.reader-stage img{max-width:100%; max-height:none}}
 .empty{border:1px dashed var(--c-line); padding:36px; text-align:center; color:var(--c-ink-2)}
 .page-hero .btn-ghost{color:#fff} .page-hero .btn-ghost:hover{background:#fff;color:#000;border-color:#fff}
+/* magazine reader v2: whole page visible on laptops, full width on phones */
+.reader-top{background:#0b0f14; color:#fff; border-bottom:1px solid #1d232b}
+.reader-top .c-wrap{display:flex; align-items:center; justify-content:space-between; gap:16px 24px; flex-wrap:wrap; padding-top:14px; padding-bottom:14px}
+.reader-top h1{color:#fff; font-size:1.5rem; margin-top:4px}
+.reader-top h1 span{font:500 0.85rem var(--c-mono); color:#98a2ae; margin-left:10px; letter-spacing:0.03em}
+.reader-top .rt-actions{display:flex; gap:10px; flex-wrap:wrap}
+.reader-top .btn{min-height:40px; padding:0 16px; font-size:0.92rem}
+.reader-top .btn-ghost{color:#fff}
+.reader-top .btn-ghost:hover{background:#fff; color:#000; border-color:#fff}
+.reader{padding:18px 0 28px}
+.reader-stage{min-height:0}
+.reader-stage img{height:calc(100vh - 76px - 86px - 104px); height:calc(100svh - 76px - 86px - 104px); min-height:360px; width:auto; max-width:50%; max-height:none; object-fit:contain}
+.reader-stage.single img{max-width:100%}
+.reader-bar{margin-top:14px}
+@media (max-width:900px){
+  .reader .c-wrap{padding-left:0; padding-right:0}
+  .reader-stage img, .reader-stage.single img{width:100%; height:auto; min-height:0; max-width:100%}
+  .reader-bar, .reader-thumbs{padding:0 16px}
+  .reader-thumbs{flex-wrap:nowrap; overflow-x:auto; justify-content:flex-start}
+  .reader-top h1{font-size:1.25rem}
+}
