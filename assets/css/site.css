@@ -176,7 +176,20 @@ a.card:hover h3{text-decoration:underline; text-underline-offset:0.12em; text-de
 
 /* ---------- sky events ---------- */
 .events-list{list-style:none; margin:0; padding:0; border-top:2px solid var(--c-ink)}
-.events-list li{display:grid; grid-template-columns:120px 1fr auto; gap:22px; align-items:baseline; padding:18px 0; border-bottom:1px solid var(--c-line)}
+.events-list li{display:grid; grid-template-columns:44px 112px 1fr auto; gap:20px; align-items:start; padding:18px 0 18px 16px; border-bottom:1px solid var(--c-line); position:relative; --k:#9aa4b0}
+.events-list li::before{content:""; position:absolute; left:0; top:14px; bottom:14px; width:3px; background:var(--k); border-radius:2px}
+.ev-ico{width:40px; height:40px; border-radius:50%; display:grid; place-items:center; color:var(--k); background:color-mix(in srgb, var(--k) 16%, transparent); border:1px solid color-mix(in srgb, var(--k) 40%, transparent)}
+.ev-ico svg{width:20px; height:20px}
+.events-list li.k-moon{--k:#c9d3df}
+.events-list li.k-meteors{--k:#f2b84b}
+.events-list li.k-planet{--k:#ee8a52}
+.events-list li.k-eclipse{--k:#ff6b6b}
+.events-list li.k-season{--k:#5fd39b}
+.events-list .ev-kind{color:var(--k); border-color:color-mix(in srgb, var(--k) 45%, transparent)}
+.sec:not(.dark) .events-list li.k-moon{--k:#5b6b80} .sec:not(.dark) .events-list li.k-meteors{--k:#a8650b} .sec:not(.dark) .events-list li.k-planet{--k:#b4501c} .sec:not(.dark) .events-list li.k-eclipse{--k:#b42323} .sec:not(.dark) .events-list li.k-season{--k:#1d7a4f}
+.ev-legend{display:flex; flex-wrap:wrap; gap:8px 18px; margin:0 0 22px; font:500 0.8rem/1 var(--c-mono); text-transform:uppercase; letter-spacing:0.05em}
+.ev-legend span{display:inline-flex; align-items:center; gap:8px; color:#c3cbd5}
+.ev-legend i{width:10px; height:10px; border-radius:50%; background:var(--k)}
 .ev-date{font:700 1.15rem/1.15 var(--c-display)}
 .ev-date small{display:block; font:400 0.8rem/1.4 var(--c-mono); color:var(--c-muted); margin-top:3px}
 .ev-title{font-weight:600}
@@ -186,7 +199,7 @@ a.card:hover h3{text-decoration:underline; text-underline-offset:0.12em; text-de
 .sec.dark .events-list li{border-bottom-color:#232a33}
 .sec.dark .ev-date small, .sec.dark .ev-desc{color:#a3adb9}
 .sec.dark .ev-kind{border-color:#2c343e; color:#c3cbd5}
-@media (max-width:640px){.events-list li{grid-template-columns:1fr; gap:4px} .ev-kind{justify-self:start; margin-top:6px}}
+@media (max-width:640px){.events-list li{grid-template-columns:40px 1fr; gap:6px 14px} .events-list li > div:nth-of-type(2){grid-column:2} .ev-kind{grid-column:2; justify-self:start; margin-top:4px}}
 
 /* ---------- gallery ---------- */
 .filters{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 30px}
@@ -236,7 +249,8 @@ a.card:hover h3{text-decoration:underline; text-underline-offset:0.12em; text-de
 
 /* ---------- forms ---------- */
 .form{display:grid; gap:18px; max-width:640px}
-.form label{display:grid; gap:7px; font-weight:600; font-size:0.95rem}
+.form label{display:block; font-weight:600; font-size:0.95rem}
+.form label > input:not([type=checkbox]), .form label > select, .form label > textarea{display:block; margin-top:7px}
 .form input,.form select,.form textarea{font:inherit; font-weight:400; padding:12px 14px; border:1px solid #9aa1ab; border-radius:2px; background:#fff; color:var(--c-ink); width:100%}
 .form textarea{min-height:140px; resize:vertical}
 .form input:focus,.form select:focus,.form textarea:focus{outline:2px solid var(--c-brand); outline-offset:1px; border-color:var(--c-brand)}
@@ -305,3 +319,39 @@ html.a11y-dark .click-load{background:#141a21}
 .iss-map{display:block; width:100%; height:auto; background:#0b1520}
 .iss-map .land{fill:#26384a}
 .iss-map .grid{stroke:#1a2836; stroke-width:1; fill:none}
+
+.form-msg.ok{color:#1d7a4f} .form-msg.err{color:#b42323}
+.sec.dark .form-msg.ok{color:#5fd39b}
+.form fieldset{border:0; padding:0; margin:0; display:grid; gap:10px}
+.form legend{font-weight:600; font-size:0.95rem; margin-bottom:6px}
+.form .checks{display:grid; grid-template-columns:1fr 1fr; gap:8px 18px}
+@media (max-width:560px){.form .checks{grid-template-columns:1fr}}
+.form .req{color:#b42323}
+.form .hint{font-weight:400; font-size:0.85rem; color:var(--c-muted)}
+/* videos */
+.reels{display:grid; grid-template-columns:repeat(2,minmax(0,320px)); gap:28px; justify-content:start}
+.reel video{width:100%; aspect-ratio:9/16; background:#000; display:block}
+.reel h3{font-size:1.2rem; margin-top:14px}
+.reel p{margin:6px 0 0; font-size:0.95rem; color:var(--c-ink-2)}
+.sec.dark .reel p{color:#b9c2cd}
+@media (max-width:620px){.reels{grid-template-columns:1fr 1fr; gap:14px}}
+/* publications */
+.issue{display:grid; grid-template-columns:minmax(200px,300px) 1fr; gap:44px; align-items:center}
+.issue .cover{box-shadow:0 18px 50px rgba(0,0,0,.35); display:block}
+.issue .cover img{display:block; width:100%; height:auto}
+@media (max-width:760px){.issue{grid-template-columns:1fr; gap:24px} .issue .cover{max-width:300px}}
+.reader{background:#0b0f14; color:#fff; padding:28px 0 36px}
+.reader-stage{display:flex; justify-content:center; align-items:center; gap:0; min-height:60vh}
+.reader-stage img{display:block; max-height:calc(100vh - 230px); width:auto; max-width:50%; background:#fff; box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.reader-stage.single img{max-width:100%}
+.reader-bar{display:flex; justify-content:center; align-items:center; gap:14px; margin-top:20px; flex-wrap:wrap}
+.reader-bar button{background:#fff; color:#000; border:0; min-height:44px; padding:0 18px; font:600 0.95rem var(--c-sans); cursor:pointer; border-radius:2px}
+.reader-bar button:disabled{opacity:.35; cursor:default}
+.reader-bar .pg{font:500 0.9rem var(--c-mono); color:#c3cbd5; min-width:150px; text-align:center}
+.reader-thumbs{display:flex; gap:8px; justify-content:center; margin-top:18px; flex-wrap:wrap}
+.reader-thumbs button{padding:0; border:2px solid transparent; background:none; cursor:pointer; opacity:.6}
+.reader-thumbs button[aria-current="true"]{border-color:#38d6e6; opacity:1}
+.reader-thumbs img{display:block; height:72px; width:auto}
+@media (max-width:760px){.reader-stage img{max-width:100%; max-height:none}}
+.empty{border:1px dashed var(--c-line); padding:36px; text-align:center; color:var(--c-ink-2)}
+.page-hero .btn-ghost{color:#fff} .page-hero .btn-ghost:hover{background:#fff;color:#000;border-color:#fff}

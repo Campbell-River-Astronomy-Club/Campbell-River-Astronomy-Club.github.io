@@ -13,6 +13,8 @@ Live site: https://campbell-river-astronomy-club.github.io
 | `conditions.html` | Live sky conditions |
 | `join.html` | Membership and the Telescope Loan Program |
 | `gallery.html` | Member photo gallery |
+| `publications.html` | Ingress magazine and the newsletter |
+| `publications/` | Magazine reader pages, page images and PDFs |
 | `about.html` | About, partners, contact and credits |
 | `ingress/` | Project Ingress: overview, transit planner, photometry lab, open roles |
 | `privacy.html`, `cookies.html`, `terms.html`, `accessibility.html` | Policies |
@@ -26,6 +28,15 @@ It sets no cookies and loads no analytics.
 - **Photos:** add the full image to `assets/img/photos/` and a smaller copy (about 720 px) to `assets/img/thumbs/` with the same file name, then add it to the gallery list.
 - **Text:** edit the HTML file for the page.
 
-Version 1.0, December 12, 2026. Built by SCODE.
+Version 2.0, December 12, 2026. Built by SCODE.
+
+## Forms
+
+Forms post to a Google Apps Script web app in the club's Google account (set `FORMS_URL` in `assets/js/site.js`). It saves each submission to the club's Google Sheet, emails a confirmation from the club Gmail, and notifies the organizers. Until `FORMS_URL` is set, forms fall back to Formspree.
+
+## Version history
+
+- 2.0 (December 12, 2026): built-in membership, telescope loan, contact and application forms with email confirmations; Publications section with the Ingress magazine reader and newsletter archive; new photos and videos; colour-coded sky calendar; removed the opening splash.
+- 1.0 (December 12, 2026): first release.
 
 © 2026 Campbell River Astronomy Club. All rights reserved. See `LICENSE`.

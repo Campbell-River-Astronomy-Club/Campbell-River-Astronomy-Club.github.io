@@ -102,19 +102,40 @@ function initEmbeds(){
   });
 }
 
-/* ---------------- forms (Formspree) ---------------- */
+/* ---------------- forms ----------------
+   Submissions go to the club's Google Apps Script (saves to the club's Google Sheet,
+   emails a confirmation from the club Gmail and notifies the organizers).
+   Until that address is set, messages go through Formspree instead. */
+var FORMS_URL = 'https://script.google.com/macros/s/AKfycbxnbh2TzbwwaOri6SV5uH1Fr7qXkY2YN0Zg9gray5BaDXpfmNkDYLvaKwbiKScmNRuHMQ/exec';
+var FALLBACK_URL = 'https://formspree.io/f/xaeyblgb';
+function formBody(form){
+  var fd = new FormData(form), out = new URLSearchParams(), seen = {};
+  fd.forEach(function(v, k){ if(typeof v !== 'string') return; if(seen[k] !== undefined){ seen[k] += ', ' + v; } else { seen[k] = v; } });
+  Object.keys(seen).forEach(function(k){ out.append(k, seen[k]); });
+  return out;
+}
+window.cracSubmit = function(form){
+  var body = formBody(form);
+  var backup = function(){ return fetch(FALLBACK_URL, {method:'POST', body:formBody(form), headers:{'Accept':'application/json'}}).then(function(r){ if(!r.ok) throw new Error('failed'); return {ok:true}; }); };
+  if(!FORMS_URL) return backup();
+  return fetch(FORMS_URL, {method:'POST', body:body}).then(function(r){ return r.json(); }).then(function(j){
+    if(!j.ok){ var e = new Error(j.error || 'failed'); e.user = true; throw e; }
+    return j;
+  }).catch(function(err){ if(err && err.user) throw err; return backup(); });
+};
 function initForms(){
   $$('form[data-ajax]').forEach(function(form){
-    var msg = form.querySelector('.form-msg');
+    var msg = form.querySelector('.form-msg'), btn = form.querySelector('button[type=submit]');
     form.addEventListener('submit', function(e){
       e.preventDefault();
-      if(msg) msg.textContent = 'Sending…';
-      fetch(form.action, {method:'POST', body:new FormData(form), headers:{'Accept':'application/json'}})
-        .then(function(r){
-          if(r.ok){ form.reset(); if(msg) msg.textContent = 'Thank you. Your message was sent, and we will reply by email, usually within 48 hours.'; }
-          else{ if(msg) msg.textContent = 'The message could not be sent. Please email campbellriverastronomyclub@gmail.com instead.'; }
-        })
-        .catch(function(){ if(msg) msg.textContent = 'The message could not be sent. Please check your connection, or email campbellriverastronomyclub@gmail.com.'; });
+      if(btn) btn.disabled = true;
+      if(msg){ msg.className = 'form-msg'; msg.textContent = 'Sending…'; }
+      window.cracSubmit(form).then(function(){
+        form.reset();
+        if(msg){ msg.className = 'form-msg ok'; msg.textContent = form.dataset.done || 'Thank you. We have received your message, and a confirmation is on its way to your inbox.'; }
+      }).catch(function(err){
+        if(msg){ msg.className = 'form-msg err'; msg.textContent = (err && err.message && err.message !== 'failed' && err.message.length < 140 ? err.message + ' ' : '') + 'If this keeps happening, email campbellriverastronomyclub@gmail.com.'; }
+      }).then(function(){ if(btn) btn.disabled = false; });
     });
   });
 }
@@ -276,8 +297,15 @@ function initSkyEvents(){
   var max = +list.dataset.max || 999;
   var kinds = (list.dataset.kinds || '').split(',').filter(Boolean);
   if(kinds.length) ev = ev.filter(function(e){ return kinds.indexOf(e.kind) >= 0; });
+  var ICONS = {
+    Moon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/></svg>',
+    Meteors:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l9 9M9 3l7 7M3 9l7 7"/><circle cx="17.5" cy="17.5" r="3" fill="currentColor" stroke="none"/></svg>',
+    Planet:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5.5" fill="currentColor" stroke="none"/><ellipse cx="12" cy="12" rx="10.5" ry="3.6" transform="rotate(-20 12 12)"/></svg>',
+    Eclipse:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor" opacity=".35"/><circle cx="14.5" cy="11" r="8" fill="#0b0f14"/></svg>',
+    Season:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>'
+  };
   list.innerHTML = ev.slice(0, max).map(function(e){
-    return '<li><div class="ev-date">' + fmt(e.date, {month:'short', day:'numeric'}) + '<small>' + fmt(e.date, {weekday:'long'}) + (e.kind === 'Meteors' || e.kind === 'Season' ? '' : ', ' + tm(e.date)) + '</small></div>' +
+    return '<li class="k-' + e.kind.toLowerCase() + '"><span class="ev-ico">' + (ICONS[e.kind] || '') + '</span><div class="ev-date">' + fmt(e.date, {month:'short', day:'numeric'}) + '<small>' + fmt(e.date, {weekday:'long'}) + (e.kind === 'Meteors' || e.kind === 'Season' ? '' : ', ' + tm(e.date)) + '</small></div>' +
       '<div><div class="ev-title">' + e.title + '</div><div class="ev-desc">' + e.desc + '</div></div><span class="ev-kind">' + e.kind + '</span></li>';
   }).join('') || '<li><div></div><div>No events found.</div></li>';
 }

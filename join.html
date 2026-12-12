@@ -38,7 +38,7 @@
     <g filter="url(#goo)"><text x="50" y="64" text-anchor="middle" font-family="Arial Rounded MT Bold, Helvetica, Arial, sans-serif" font-weight="800" font-size="40" letter-spacing="-5" fill="#fff">SC</text></g>
   </symbol>
 </svg>
-<div id="splash" role="presentation"><div class="s-in"><svg aria-hidden="true"><use href="#scode-logo"/></svg><div>SCODE</div></div></div>
+
 <div class="c-a11y" id="c-a11y" role="dialog" aria-modal="false" aria-labelledby="c-a11y-title">
   <h2 id="c-a11y-title">Accessibility settings</h2>
   <p>Adjust how this site looks. Your choices are saved in this browser only.</p>
@@ -61,7 +61,7 @@
       <img src="assets/img/brand/crac-logo-96.png" width="46" height="46" alt="">
       <span><b>Campbell River Astronomy Club</b><small>Vancouver Island, British Columbia</small></span>
     </a>
-    <nav class="c-nav" id="c-nav" aria-label="Main"><a href="events.html">Events</a><a href="conditions.html">Sky Conditions</a><a href="join.html" aria-current="page">Join and Telescopes</a><a href="gallery.html">Gallery</a><a href="ingress/">Research</a><a href="about.html">About</a></nav>
+    <nav class="c-nav" id="c-nav" aria-label="Main"><a href="events.html">Events</a><a href="conditions.html">Sky Conditions</a><a href="join.html" aria-current="page">Join</a><a href="gallery.html">Gallery</a><a href="publications.html">Publications</a><a href="ingress/">Research</a><a href="about.html">About</a></nav>
     <div class="c-tools">
       <button class="c-iconbtn" id="c-a11y-btn" type="button" aria-expanded="false" aria-controls="c-a11y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="6.6" r="1.4" fill="currentColor" stroke="none"/><path d="M7 9.5l5 1 5-1M12 10.5v4M12 14.5l-2.6 4.2M12 14.5l2.6 4.2"/></svg><span class="c-a11y-label">Accessibility</span></button>
       <a class="c-join" href="join.html#membership">Join free</a>
@@ -96,13 +96,30 @@
       </dl>
     </div>
     <div>
-      <div class="click-load" data-embed="https://docs.google.com/forms/d/e/1FAIpQLSfMVeDvjo1x-_s0zIC8mZg2cGkNukUTSKi2URI4F2ZuIl9ezQ/viewform?embedded=true" data-title="Campbell River Astronomy Club membership form" data-height="1100">
-        <p><strong>Membership sign-up form</strong></p>
-        <p>The form is hosted by Google Forms and loads only when you choose to open it. Read how we handle your information in our <a href="privacy.html">privacy policy</a>.</p>
-        <button class="btn btn-primary" type="button">Open the sign-up form</button>
-        <a href="https://docs.google.com/forms/d/e/1FAIpQLSfMVeDvjo1x-_s0zIC8mZg2cGkNukUTSKi2URI4F2ZuIl9ezQ/viewform" rel="noopener" target="_blank">Open it in a new tab instead</a>
-      </div>
-      <p class="t-small mt-1">If you are under 16, please ask a parent or guardian before you sign up.</p>
+      <form class="form" action="https://formspree.io/f/xaeyblgb" method="POST" data-ajax data-done="Welcome to the club! Your membership is confirmed, and a welcome email is on its way to your inbox.">
+        <input type="hidden" name="form" value="membership">
+        <input type="hidden" name="_subject" value="New member sign-up">
+        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
+        <h3 class="t-h3">Sign up</h3>
+        <div class="row"><label>Full name <span class="req" aria-hidden="true">*</span><input type="text" name="name" required autocomplete="name"></label><label>Email <span class="req" aria-hidden="true">*</span><input type="email" name="email" required autocomplete="email"></label></div>
+        <div class="row"><label>Phone <span class="hint">(optional)</span><input type="tel" name="phone" autocomplete="tel"></label>
+        <label>Community <select name="community"><option>Campbell River</option><option>Comox Valley</option><option>Quadra or Cortes Island</option><option>Sayward or the North Island</option><option>Somewhere else</option></select></label></div>
+        <label>Astronomy experience <select name="experience"><option>Brand new and curious</option><option>Some experience</option><option>Experienced observer</option><option>Astrophotographer</option></select></label>
+        <fieldset><legend>I'm interested in</legend><div class="checks">
+          <label class="check"><input type="checkbox" name="interests" value="Viewing nights"> Viewing nights</label>
+          <label class="check"><input type="checkbox" name="interests" value="Borrowing a telescope"> Borrowing a telescope</label>
+          <label class="check"><input type="checkbox" name="interests" value="Astrophotography"> Astrophotography</label>
+          <label class="check"><input type="checkbox" name="interests" value="Project Ingress research"> Project Ingress research</label>
+          <label class="check"><input type="checkbox" name="interests" value="Volunteering at events"> Volunteering at events</label>
+          <label class="check"><input type="checkbox" name="interests" value="Learning the night sky"> Learning the night sky</label>
+        </div></fieldset>
+        <label>How did you hear about us? <span class="hint">(optional)</span><input type="text" name="heard_about_us"></label>
+        <label class="check"><input type="checkbox" name="emails_ok" value="Yes" required> I'd like to receive club emails, including the newsletter and event invitations. I can unsubscribe at any time. <span class="req" aria-hidden="true">*</span></label>
+        <label class="check"><input type="checkbox" name="age_ok" value="Yes" required> I am 16 or older, or I am a parent or guardian signing up a young person. <span class="req" aria-hidden="true">*</span></label>
+        <p class="t-small mt-0">We use your details only to run the club. We never sell or share them. Read our <a href="privacy.html">privacy policy</a>.</p>
+        <div><button class="btn btn-primary" type="submit">Become a member</button></div>
+        <p class="form-msg" role="status" aria-live="polite"></p>
+      </form>
     </div>
   </div>
 </section>
@@ -138,7 +155,7 @@
       <span class="t-label">How to borrow</span>
       <h2 class="t-h2" id="borrow-h">Request a telescope</h2>
       <ol class="steps mt-2">
-        <li><div><h3>Email us</h3><p>Write to <a href="mailto:campbellriverastronomyclub@gmail.com?subject=Telescope%20loan%20request">campbellriverastronomyclub@gmail.com</a> with the telescope you would like, the dates you want it, and any questions.</p></div></li>
+        <li><div><h3>Send a request</h3><p>Use the <a href="#loan-request">loan request form</a> below, or email <a href="mailto:campbellriverastronomyclub@gmail.com?subject=Telescope%20loan%20request">campbellriverastronomyclub@gmail.com</a> with the telescope you would like and your dates.</p></div></li>
         <li><div><h3>We confirm</h3><p>Our volunteers handle every request, so please allow up to 48 hours for a reply. We will arrange a pickup time and show you how the telescope works.</p></div></li>
         <li><div><h3>Explore, then return it</h3><p>Return the telescope clean, complete and on the agreed date, so the next member can use it.</p></div></li>
       </ol>
@@ -157,7 +174,30 @@
   </div>
 </section>
 
-<section class="sec gray" aria-labelledby="eye-h">
+<section class="sec gray" id="loan-request" aria-labelledby="loan-h">
+  <div class="c-wrap grid-2">
+    <div>
+      <span class="t-label">Telescope Loan Program</span>
+      <h2 class="t-h2" id="loan-h">Request a telescope</h2>
+      <p class="t-lede mt-2">Tell us which telescope you would like and when. You will get a confirmation email right away, and a volunteer will follow up within 48 hours to arrange pickup.</p>
+      <p>Not a member yet? <a href="#membership">Join first</a>; it takes two minutes and is free.</p>
+    </div>
+    <form class="form" action="https://formspree.io/f/xaeyblgb" method="POST" data-ajax data-done="Request received. A confirmation is on its way to your inbox, and a volunteer will contact you within 48 hours.">
+      <input type="hidden" name="form" value="loan">
+      <input type="hidden" name="_subject" value="Telescope loan request">
+      <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
+      <div class="row"><label>Full name <span class="req" aria-hidden="true">*</span><input type="text" name="name" required autocomplete="name"></label><label>Email <span class="req" aria-hidden="true">*</span><input type="email" name="email" required autocomplete="email"></label></div>
+      <label>Telescope <select name="telescope" required><option value="" disabled selected>Choose a telescope</option><option>Celestron Inspire 80AZ</option><option>Celestron Inspire 100AZ</option><option>Celestron StarSense Explorer 130</option><option>Celestron AstroMaster 130EQ</option><option>Explore Scientific 114</option><option>Not sure, please recommend one</option></select></label>
+      <div class="row"><label>Pickup date <input type="date" name="pickup_date" required></label><label>Return date <input type="date" name="return_date" required></label></div>
+      <label>Anything we should know? <span class="hint">(optional)</span><textarea name="message" placeholder="What you hope to see, your experience, or questions"></textarea></label>
+      <label class="check"><input type="checkbox" name="guidelines_ok" value="Yes" required> I have read the loan guidelines above and will look after the telescope. <span class="req" aria-hidden="true">*</span></label>
+      <div><button class="btn btn-primary" type="submit">Send request</button></div>
+      <p class="form-msg" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="eye-h">
   <div class="c-wrap">
     <div class="sec-head"><div><span class="t-label">Set your expectations</span><h2 class="t-h2" id="eye-h">At the eyepiece compared with a camera</h2></div></div>
     <div class="grid-2">
@@ -167,7 +207,7 @@
   </div>
 </section>
 
-<section class="sec" aria-labelledby="tools-h">
+<section class="sec gray" aria-labelledby="tools-h">
   <div class="c-wrap">
     <div class="sec-head"><div><span class="t-label">Free tools</span><h2 class="t-h2" id="tools-h">Apps and resources we recommend</h2></div></div>
     <div class="grid-3">
@@ -190,6 +230,7 @@
         <li><a href="events.html">Events and sky calendar</a></li>
         <li><a href="conditions.html">Sky conditions</a></li>
         <li><a href="gallery.html">Photo gallery</a></li>
+        <li><a href="publications.html">Magazine and newsletter</a></li>
         <li><a href="ingress/">Project Ingress</a></li>
       </ul></div>
       <div class="c-foot-col"><h2>Get involved</h2><ul>
@@ -209,8 +250,8 @@
     <div class="c-foot-bottom">
       <span>© <span data-year>2026</span> Campbell River Astronomy Club. All rights reserved. Member photographs © their photographers.</span>
       <nav aria-label="Legal"><a href="privacy.html">Privacy</a><a href="cookies.html">Cookies and storage</a><a href="terms.html">Terms of use</a><a href="accessibility.html">Accessibility</a><a href="sitemap.html">Site map</a></nav>
-      <span>Version 1.0, updated December 12, 2026</span>
-      <a class="c-scode" href="about.html#credits"><svg aria-hidden="true"><use href="#scode-logo"/></svg>Powered by SCODE</a>
+      <span>Version 2.0, updated December 12, 2026</span>
+      <a class="c-scode" href="about.html#credits"><img src="assets/img/brand/scode-64.png" width="24" height="24" alt="">Powered by SCODE</a>
     </div>
   </div>
 </footer>
