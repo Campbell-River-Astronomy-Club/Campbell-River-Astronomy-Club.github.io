@@ -1,0 +1,810 @@
+[
+  {
+    "file": "photos/home/clear-sky-chart.gif",
+    "page": "home",
+    "description": "clear sky chart",
+    "photographer": "",
+    "notes": "its html code thing for cr clear sky chart that updates with refresh to see the cloud forcast",
+    "original_name": "CmpblRvrBCcsk.gif"
+  },
+  {
+    "file": "photos/home/m31.jpg",
+    "page": "home",
+    "description": "m31",
+    "photographer": "Linden Schulz",
+    "notes": "Andromeda galaxy nice photo, was featureed on home page but can be put in photo gallery or whatever, its jsut nice photo",
+    "original_name": "unnamed(1).jpg"
+  },
+  {
+    "file": "photos/gallery/north-america-nebula.jpg",
+    "page": "gallery",
+    "description": "North America Nebula",
+    "photographer": "Linden Schulz",
+    "notes": "Nice neula photo, can be used wherever",
+    "original_name": "unnamed(2).jpg"
+  },
+  {
+    "file": "photos/gallery/leo-triplet.jpg",
+    "page": "gallery",
+    "description": "Leo triplet",
+    "photographer": "Linden Schulz",
+    "notes": "Leo triplet, nice photo for the site werevr",
+    "original_name": "unnamed(3).jpg"
+  },
+  {
+    "file": "photos/ingress/dumbell-nebula.jpg",
+    "page": "ingress",
+    "description": "Dumbell nebula",
+    "photographer": "Linden Schulz",
+    "notes": "this can be used on the home, gallery and ingress part. because photo of dumbell nebula with a star that we are doing exoplanet stuff on",
+    "original_name": "unnamed.jpg"
+  },
+  {
+    "file": "photos/home/telescopes-canada-logo.png",
+    "page": "home",
+    "description": "Telescopes canada logo",
+    "photographer": "Telescopes canada",
+    "notes": "must be shown on homepage, its just their standard logo. they donated gear in part for advertising. call them the official supplier for the campbell river astronomy club, and soeak good of them and add a ncie section near bottom of homepage",
+    "original_name": "telescopes-canada-gift-card-telescopes-canada-digital-gift-cards-38588013084891.png"
+  },
+  {
+    "file": "photos/logo/join-today-poster.png",
+    "page": "logo",
+    "description": "Join today poster",
+    "photographer": "Linden Schulz",
+    "notes": "Can be used for the oin section or not. has telesope and crac logo with text join today in it, could be used near the join section",
+    "original_name": "unnamed(4).png"
+  },
+  {
+    "file": "photos/telescopes/celestron-inspire-100az.png",
+    "page": "telescopes",
+    "description": "Celestron Inspire 100az",
+    "photographer": "Celestron",
+    "notes": "telescope that can be used for loan. members love this one, it is a simple telescope shot with a plain white bkg",
+    "original_name": "unnamed(1).png"
+  },
+  {
+    "file": "photos/telescopes/celestron-astromaster-130eq.png",
+    "page": "telescopes",
+    "description": "Celestron Astromaster 130EQ",
+    "photographer": "Celestron",
+    "notes": "Another loan library telescope",
+    "original_name": "unnamed(2).png"
+  },
+  {
+    "file": "photos/telescopes/celestron-starsense-130dx.jpg",
+    "page": "telescopes",
+    "description": "celestron starsense 130DX",
+    "photographer": "Celestron",
+    "notes": "telescope in loan library",
+    "original_name": "unnamed(3).jpg"
+  },
+  {
+    "file": "photos/telescopes/explore-scientific-114-telescope.jpg",
+    "page": "telescopes",
+    "description": "Explore Scientific 114 telescope",
+    "photographer": "Celestron",
+    "notes": "loan library telescope",
+    "original_name": "unnamed.jpg"
+  },
+  {
+    "file": "photos/telescopes/celestron-inspire-80az.png",
+    "page": "telescopes",
+    "description": "celestron inspire 80az",
+    "photographer": "Celestron",
+    "notes": "telescope loan library",
+    "original_name": "unnamed.png"
+  },
+  {
+    "file": "photos/gallery/pinwheeel-galaxy.jpg",
+    "page": "gallery",
+    "description": "pinwheeel galaxy",
+    "photographer": "les Disher",
+    "notes": "Nice galaxy hoto",
+    "original_name": "unnamed.jpg"
+  },
+  {
+    "file": "photos/gallery/whirlpool-galaxy.jpg",
+    "page": "gallery",
+    "description": "Whirlpool galaxy",
+    "photographer": "Linden Schulz",
+    "notes": "Can be in gallery or on feaature, really nice image of whirlpool galaxyx",
+    "original_name": "unnamed.jpg"
+  },
+  {
+    "file": "photos/logo/royal-astronomical-society-of-canada-logo.png",
+    "page": "logo",
+    "description": "Royal Astronomical Society of Canada logo",
+    "photographer": "RASC",
+    "notes": "can be used if you mention rasc in anything, like if you want to attend their summer starparties and to check them out",
+    "original_name": "unnamed(2).png"
+  },
+  {
+    "file": "photos/logo/skysafari-pro-logo.png",
+    "page": "logo",
+    "description": "Skysafari pro logo",
+    "photographer": "Skyafari",
+    "notes": "use when talking about sky safari pro",
+    "original_name": "unnamed(3).png"
+  },
+  {
+    "file": "photos/gallery/ring-nebula.jpg",
+    "page": "gallery",
+    "description": "RIng nebula",
+    "photographer": "Linden Schulz",
+    "notes": "",
+    "original_name": "unnamed.jpg"
+  },
+  {
+    "file": "photos/logo/projet-ingress-logo.png",
+    "page": "logo",
+    "description": "Projet ingress logo",
+    "photographer": "Campbell River Astronomy Club research team",
+    "notes": "project ingress logo",
+    "original_name": "unnamed.png"
+  },
+  {
+    "file": "photos/gallery/telescope-es114-on-field-with-rockey-wall-backgrou.jpg",
+    "page": "gallery",
+    "description": "telescope ES114 on field with rockey wall background",
+    "photographer": "Campbell River Astronomy Club research team",
+    "notes": "",
+    "original_name": "unnamed(88).jpg"
+  },
+  {
+    "file": "photos/gallery/m13-globular-cluster.jpg",
+    "page": "gallery",
+    "description": "m13 globular cluster",
+    "photographer": "Linden Schulz",
+    "notes": "one of my first images of it, quite rough",
+    "original_name": "unnamed(89).jpg"
+  },
+  {
+    "file": "photos/gallery/dumbell-nebula-through-eyepiece.jpg",
+    "page": "gallery",
+    "description": "dumbell nebula through eyepiece",
+    "photographer": "Linden Schulz",
+    "notes": ", good to use to show what to expect when looking through a 5\" refletor like our loan library ones",
+    "original_name": "unnamed(90).jpg"
+  },
+  {
+    "file": "photos/gallery/astronaut-floating-in-space-with-the-curved-earth-.jpg",
+    "page": "gallery",
+    "description": "astronaut floating in space with the curved earth in background,",
+    "photographer": "Linden Schulz",
+    "notes": "could be used anywhere on site, has the bright white space suit surrounded by a super blac dark space and blue half shpere below, good science image",
+    "original_name": "unnamed(92).jpg"
+  },
+  {
+    "file": "photos/gallery/m42.jpg",
+    "page": "gallery",
+    "description": "M42",
+    "photographer": "Linden Schulz",
+    "notes": "first ever processed orion nebula photo. its not super pretty, but my first ever image that i processed by myself, so proud",
+    "original_name": "unnamed(82).jpg"
+  },
+  {
+    "file": "photos/gallery/radio-dish.jpg",
+    "page": "gallery",
+    "description": "Radio Dish",
+    "photographer": "Linden Schulz",
+    "notes": "photo of the big gault dish at the okanogan bc radio astronomy center i took on my canon t3i dslr",
+    "original_name": "unnamed(83).jpg"
+  },
+  {
+    "file": "photos/gallery/electromagnetic-spectrum-poster-taken-with-my-dslr.jpg",
+    "page": "gallery",
+    "description": "electromagnetic spectrum poster taken with my dslr when at rasc okanogan",
+    "photographer": "Linden Schulz",
+    "notes": "",
+    "original_name": "unnamed(84).jpg"
+  },
+  {
+    "file": "photos/gallery/moon-gibbous.jpg",
+    "page": "gallery",
+    "description": "Moon gibbous",
+    "photographer": "Linden Schulz",
+    "notes": "",
+    "original_name": "unnamed(85).jpg"
+  },
+  {
+    "file": "photos/gallery/moon.jpg",
+    "page": "gallery",
+    "description": "moon",
+    "photographer": "Linden Schulz",
+    "notes": "",
+    "original_name": "unnamed(86).jpg"
+  },
+  {
+    "file": "photos/gallery/nighscape.jpg",
+    "page": "gallery",
+    "description": "nighscape",
+    "photographer": "Linden Schulz",
+    "notes": "",
+    "original_name": "unnamed(87).jpg"
+  },
+  {
+    "file": "photos/gallery/moon-2.jpg",
+    "page": "gallery",
+    "description": "moon",
+    "photographer": "Linden Schulz",
+    "notes": "",
+    "original_name": "unnamed(76).jpg"
+  },
+  {
+    "file": "photos/gallery/jupiter.jpg",
+    "page": "gallery",
+    "description": "Jupiter",
+    "photographer": "Linden Schulz",
+    "notes": "one of my best ever with my small 130dx and my dslr images of Jupiter",
+    "original_name": "unnamed(78).jpg"
+  },
+  {
+    "file": "photos/events/my-old-telescope-set-up-when-i-olny-had-a-130dx-an.jpg",
+    "page": "events",
+    "description": "My old telescope set up when i olny had a 130dx and a celestron firstscopr 70mm",
+    "photographer": "Linden Schulz",
+    "notes": "telsecopes set up on front grass with my astronomy bins, start of sidewalk astronomy. this can be in gallery and the evets, for events just to show the roots of sidewalk (frontyard) astronomy run by me",
+    "original_name": "unnamed(79).jpg"
+  },
+  {
+    "file": "photos/gallery/blood-moon.jpg",
+    "page": "gallery",
+    "description": "Blood moon",
+    "photographer": "Linden Schulz",
+    "notes": "",
+    "original_name": "unnamed(80).jpg"
+  },
+  {
+    "file": "photos/gallery/gault-radio-dish-at-okanagan-radio-astronomy-cente.jpg",
+    "page": "gallery",
+    "description": "GAult radio dish at okanagan radio astronomy center",
+    "photographer": "Linden Schulz",
+    "notes": "",
+    "original_name": "unnamed(81).jpg"
+  },
+  {
+    "file": "photos/gallery/3d-design-plans-of-hercules-13-dobsonian.png",
+    "page": "gallery",
+    "description": "3d design plans of hercules 13\" dobsonian",
+    "photographer": "Linden Schulz",
+    "notes": "",
+    "original_name": "unnamed(69).png"
+  },
+  {
+    "file": "photos/gallery/nighscape-taken-alongside-the-tube-of-hercules.jpg",
+    "page": "gallery",
+    "description": "Nighscape taken alongside the tube of hercules",
+    "photographer": "Linden Schulz",
+    "notes": "photo is taken beside hercules tube pointed towards the big disher asterism",
+    "original_name": "unnamed(70).jpg"
+  },
+  {
+    "file": "photos/gallery/orion-nebula-m42.jpg",
+    "page": "gallery",
+    "description": "Orion nebula M42",
+    "photographer": "Linden Schulz",
+    "notes": "my orion nebula photo from my 5\" newtonian and dslr suring my start of astrophotography",
+    "original_name": "unnamed(71).jpg"
+  },
+  {
+    "file": "photos/gallery/moon-half.jpg",
+    "page": "gallery",
+    "description": "Moon (half)",
+    "photographer": "Linden Schulz",
+    "notes": "stunning crisp phtoo of moon taken with 5\" newt and dslr. super good",
+    "original_name": "unnamed(72).jpg"
+  },
+  {
+    "file": "photos/gallery/moon-during-day-left-half.jpg",
+    "page": "gallery",
+    "description": "moon during day (left half)",
+    "photographer": "Linden Schulz",
+    "notes": "",
+    "original_name": "unnamed(73).jpg"
+  },
+  {
+    "file": "photos/gallery/star-trail-scape-showing-stars-trailing-around-pol.png",
+    "page": "gallery",
+    "description": "Star trail scape, showing stars trailing around polaris, and trees on horizon",
+    "photographer": "Linden Schulz",
+    "notes": "",
+    "original_name": "unnamed(75).png"
+  },
+  {
+    "file": "photos/gallery/bloodmoon.jpg",
+    "page": "gallery",
+    "description": "bloodmoon",
+    "photographer": "Linden Schulz",
+    "notes": "",
+    "original_name": "unnamed(63).jpg"
+  },
+  {
+    "file": "photos/gallery/moon-limb-day-through-hercules.jpg",
+    "page": "gallery",
+    "description": "moon limb day through hercules",
+    "photographer": "Linden Schulz",
+    "notes": "",
+    "original_name": "unnamed(64).jpg"
+  },
+  {
+    "file": "photos/gallery/130dx-es114-celestron-first-scope-on-my-deck-in-sl.jpg",
+    "page": "gallery",
+    "description": "130dx, ES114, celestron first scope on my deck in slow looking at the moon",
+    "photographer": "Linden Schulz",
+    "notes": "can be in telescopes, gallery, or whevere, pretty plain photo. not super nice",
+    "original_name": "unnamed(65).jpg"
+  },
+  {
+    "file": "photos/gallery/moon-3.jpg",
+    "page": "gallery",
+    "description": "Moon",
+    "photographer": "Linden Schulz",
+    "notes": "",
+    "original_name": "unnamed(67).jpg"
+  },
+  {
+    "file": "photos/gallery/jupiter-2.jpg",
+    "page": "gallery",
+    "description": "Jupiter",
+    "photographer": "Linden Schulz",
+    "notes": "",
+    "original_name": "unnamed(68).jpg"
+  },
+  {
+    "file": "photos/gallery/sun-disk.jpg",
+    "page": "gallery",
+    "description": "Sun Disk",
+    "photographer": "Linden Schulz",
+    "notes": "",
+    "original_name": "unnamed(56).jpg"
+  },
+  {
+    "file": "photos/gallery/amazing-moon-right-half.png",
+    "page": "gallery",
+    "description": "amazing moon (right half)",
+    "photographer": "Linden Schulz",
+    "notes": "",
+    "original_name": "unnamed(57).png"
+  },
+  {
+    "file": "photos/gallery/moon-4.jpg",
+    "page": "gallery",
+    "description": "moon",
+    "photographer": "Linden Schulz",
+    "notes": "",
+    "original_name": "unnamed(58).jpg"
+  },
+  {
+    "file": "photos/gallery/nyx-astrophotography-set-up-on-losmandy-g-11-eq-mo.jpg",
+    "page": "gallery",
+    "description": "NYX astrophotography set up on losmandy g-11 eq mount",
+    "photographer": "Linden Schulz",
+    "notes": "",
+    "original_name": "unnamed(59).jpg"
+  },
+  {
+    "file": "photos/gallery/high-quality-pinwheel-galaxy-photo.jpg",
+    "page": "gallery",
+    "description": "high quality pinwheel galaxy photo",
+    "photographer": "Les Disher",
+    "notes": "absolutely stunning, other pin wheel images are small res, try to use this one",
+    "original_name": "unnamed(60).jpg"
+  },
+  {
+    "file": "photos/gallery/elaphants-trunk-nebula.jpg",
+    "page": "gallery",
+    "description": "Elaphants trunk nebula",
+    "photographer": "Les Disher",
+    "notes": "amazing photo from club member, make sure is at top with other club member photots",
+    "original_name": "unnamed(61).jpg"
+  },
+  {
+    "file": "photos/gallery/whirlpool-galaxy-2.jpg",
+    "page": "gallery",
+    "description": "Whirlpool galaxy",
+    "photographer": "Les Disher",
+    "notes": "super amazing detail",
+    "original_name": "unnamed(62).jpg"
+  },
+  {
+    "file": "photos/gallery/moon-5.jpg",
+    "page": "gallery",
+    "description": "moon",
+    "photographer": "linden schulz",
+    "notes": "",
+    "original_name": "unnamed(51).jpg"
+  },
+  {
+    "file": "photos/gallery/moon-6.jpg",
+    "page": "gallery",
+    "description": "moon",
+    "photographer": "linden schulz",
+    "notes": "",
+    "original_name": "unnamed(52).jpg"
+  },
+  {
+    "file": "photos/gallery/cvac-x-greenways-land-trust-viewing-night-telesocp.jpg",
+    "page": "gallery",
+    "description": "CVAC X Greenways LAnd Trust viewing night, telesocpes lined up and few members setting up, no crowd",
+    "photographer": "Amanda schulz",
+    "notes": "can show in gallery or events pge",
+    "original_name": "unnamed(53).jpg"
+  },
+  {
+    "file": "photos/gallery/jupiter-3.jpg",
+    "page": "gallery",
+    "description": "jupiter",
+    "photographer": "Linden schulz",
+    "notes": "",
+    "original_name": "unnamed(54).jpg"
+  },
+  {
+    "file": "photos/logo/become-a-member-today-grapghic.png",
+    "page": "logo",
+    "description": "Become a member today grapghic",
+    "photographer": "Linden schulz",
+    "notes": "old grapghic, jsut include in photo gallery somehwere",
+    "original_name": "unnamed(46).png"
+  },
+  {
+    "file": "photos/telescopes/hercules-telescope-at-dawn-with-hercules-text-on-i.jpg",
+    "page": "telescopes",
+    "description": "HErcules telescope at dawn with \"hercules\" text on image",
+    "photographer": "Linden schulz",
+    "notes": "can show in gallery and telescopes page to show my gear",
+    "original_name": "unnamed(47).jpg"
+  },
+  {
+    "file": "photos/gallery/telescope-set-up-in-snow.jpg",
+    "page": "gallery",
+    "description": "telescope set up in snow",
+    "photographer": "Linden schulz",
+    "notes": "",
+    "original_name": "unnamed(48).jpg"
+  },
+  {
+    "file": "photos/gallery/moon-7.jpg",
+    "page": "gallery",
+    "description": "moon",
+    "photographer": "Linden schulz",
+    "notes": "",
+    "original_name": "unnamed(49).jpg"
+  },
+  {
+    "file": "photos/gallery/moon-8.jpg",
+    "page": "gallery",
+    "description": "moon",
+    "photographer": "Linden schulz",
+    "notes": "",
+    "original_name": "unnamed(50).jpg"
+  },
+  {
+    "file": "photos/gallery/jupiter-4.jpg",
+    "page": "gallery",
+    "description": "jupiter",
+    "photographer": "Linden schulz",
+    "notes": "",
+    "original_name": "unnamed(39).jpg"
+  },
+  {
+    "file": "photos/gallery/orion-through-hercules-eyepiece-reference-to-what-.jpg",
+    "page": "gallery",
+    "description": "orion through hercules eyepiece, reference to what you can see with eyes live",
+    "photographer": "Linden schulz",
+    "notes": "can be in gallery or maybe somewhere to help people base expectations",
+    "original_name": "unnamed(41).jpg"
+  },
+  {
+    "file": "photos/gallery/moon-9.jpg",
+    "page": "gallery",
+    "description": "moon",
+    "photographer": "Linden schulz",
+    "notes": "",
+    "original_name": "unnamed(42).jpg"
+  },
+  {
+    "file": "photos/gallery/close-up-on-50mm-finder-optics-just-a-clean-dslr-f.jpg",
+    "page": "gallery",
+    "description": "close up on 50mm finder optics, just a clean dslr fast f ratio phoot",
+    "photographer": "Linden schulz",
+    "notes": "",
+    "original_name": "unnamed(43).jpg"
+  },
+  {
+    "file": "photos/gallery/star-trails-star-scape.jpg",
+    "page": "gallery",
+    "description": "star trails star scape",
+    "photographer": "Linden schulz",
+    "notes": "iphone hoto a bit rough",
+    "original_name": "unnamed(44).jpg"
+  },
+  {
+    "file": "photos/gallery/double-clusteer.jpg",
+    "page": "gallery",
+    "description": "double clusteer",
+    "photographer": "Linden schulz",
+    "notes": "",
+    "original_name": "unnamed(33).jpg"
+  },
+  {
+    "file": "photos/gallery/meade-90mm-mak-with-it-pointing-up-at-blue-sky-and.jpg",
+    "page": "gallery",
+    "description": "Meade 90mm MAK with it pointing up at blue sky and a small moon in sky",
+    "photographer": "Linden schulz",
+    "notes": "",
+    "original_name": "unnamed(34).jpg"
+  },
+  {
+    "file": "photos/gallery/solar-disk-lots-of-sun-spots-like-16-ish.jpg",
+    "page": "gallery",
+    "description": "solar disk, lots of sun spots like 16 ish,",
+    "photographer": "Linden schulz",
+    "notes": "can be used for whatever but reallly good solar image",
+    "original_name": "unnamed(35).jpg"
+  },
+  {
+    "file": "photos/gallery/artemis-2-moon-up-close-image.jpg",
+    "page": "gallery",
+    "description": "artemis 2 moon up close image",
+    "photographer": "Linden schulz",
+    "notes": "",
+    "original_name": "unnamed(36).jpg"
+  },
+  {
+    "file": "photos/events/really-amazing-photo-of-meade-90-mak-on-tripod-wit.jpg",
+    "page": "events",
+    "description": "really amazing photo of Meade 90 mak on tripod with trees in background and dark blue night sky with stars just out of focus, super clean",
+    "photographer": "Linden schulz",
+    "notes": "can be in photo gallery, used in teleesocpe sor anywhere since its a ncie photo",
+    "original_name": "unnamed(26).jpg"
+  },
+  {
+    "file": "photos/events/me-looking-through-5-newtonian-nyx-at-rising-moon-.jpg",
+    "page": "events",
+    "description": "Me looking through 5\" newtonian nyx at rising moon at public observing night",
+    "photographer": "Linden schulz",
+    "notes": "",
+    "original_name": "unnamed(27).jpg"
+  },
+  {
+    "file": "photos/gallery/soul-nebula.jpg",
+    "page": "gallery",
+    "description": "Soul Nebula",
+    "photographer": "Linden schulz",
+    "notes": "",
+    "original_name": "unnamed(28).jpg"
+  },
+  {
+    "file": "photos/gallery/moon-10.jpg",
+    "page": "gallery",
+    "description": "mOon",
+    "photographer": "Linden schulz",
+    "notes": "",
+    "original_name": "unnamed(29).jpg"
+  },
+  {
+    "file": "photos/gallery/seestar-s30-pro-on-drivway-pointing-at-sun.jpg",
+    "page": "gallery",
+    "description": "seestar s30 pro on drivway pointing at sun",
+    "photographer": "Linden schulz",
+    "notes": "",
+    "original_name": "unnamed(32).jpg"
+  },
+  {
+    "file": "photos/gallery/moon-during-day-taken-on-seestar-s30-pro.jpg",
+    "page": "gallery",
+    "description": "moon during day taken on seestar s30 pro",
+    "photographer": "Linden schulz",
+    "notes": "",
+    "original_name": "unnamed(20).jpg"
+  },
+  {
+    "file": "photos/gallery/heart-nebula.jpg",
+    "page": "gallery",
+    "description": "heart nebula",
+    "photographer": "Linden schulz",
+    "notes": "",
+    "original_name": "unnamed(21).jpg"
+  },
+  {
+    "file": "photos/gallery/moon-and-venus-in-a-orange-sunset-with-dark-black-.jpg",
+    "page": "gallery",
+    "description": "Moon and venus in a orange sunset with dark black sillouette of trees along horizon, cool and clean photo",
+    "photographer": "Linden schulz",
+    "notes": "",
+    "original_name": "unnamed(22).jpg"
+  },
+  {
+    "file": "photos/gallery/moon-during-the-day-detailed-crators.jpg",
+    "page": "gallery",
+    "description": "moon during the day, detailed crators",
+    "photographer": "Linden schulz",
+    "notes": "",
+    "original_name": "unnamed(23).jpg"
+  },
+  {
+    "file": "photos/gallery/crescent-moon.jpg",
+    "page": "gallery",
+    "description": "crescent moon",
+    "photographer": "Linden schulz",
+    "notes": "",
+    "original_name": "unnamed(24).jpg"
+  },
+  {
+    "file": "photos/gallery/moon-durin-gday.jpg",
+    "page": "gallery",
+    "description": "moon durin gday",
+    "photographer": "Linden schulz",
+    "notes": "",
+    "original_name": "unnamed(25).jpg"
+  },
+  {
+    "file": "photos/events/seestar-s30-pro-with-hercules-telescope-lawn-chair.jpg",
+    "page": "events",
+    "description": "seestar s30 pro with hercules telescope, lawn chair, and astronomy gear by sidewalk doing sidewalk astronomy representing the club",
+    "photographer": "Linden schulz",
+    "notes": "photo gallery or events for sidewalk astronomy",
+    "original_name": "unnamed(15).jpg"
+  },
+  {
+    "file": "photos/gallery/moon-in-day-cresent-from-hercules.jpg",
+    "page": "gallery",
+    "description": "moon in day cresent from hercules",
+    "photographer": "Linden schulz",
+    "notes": "",
+    "original_name": "unnamed(16).jpg"
+  },
+  {
+    "file": "photos/gallery/north-america-nebula-2.jpg",
+    "page": "gallery",
+    "description": "North America nebula",
+    "photographer": "Linden schulz",
+    "notes": "",
+    "original_name": "unnamed(17).jpg"
+  },
+  {
+    "file": "photos/gallery/m13.jpg",
+    "page": "gallery",
+    "description": "M13",
+    "photographer": "Linden schulz",
+    "notes": "nice image",
+    "original_name": "unnamed(18).jpg"
+  },
+  {
+    "file": "photos/gallery/north-america.jpg",
+    "page": "gallery",
+    "description": "North america",
+    "photographer": "Linden schulz",
+    "notes": "",
+    "original_name": "unnamed(19).jpg"
+  },
+  {
+    "file": "photos/gallery/ring-nebula-with-arrow-to-the-tiny-nebula-on-seest.png",
+    "page": "gallery",
+    "description": "ring nebula with arrow to the tiny nebula on  seestar s30 pro but then a zoomed in part, and labelled ring nebula surrounded in white box, can leave out if want",
+    "photographer": "Linden schulz",
+    "notes": "",
+    "original_name": "unnamed.png"
+  },
+  {
+    "file": "photos/gallery/ring-nebula-same-as-ring-nebula-that-was-regular-i.jpg",
+    "page": "gallery",
+    "description": "ring nebula, same as ring nebula that was regular in past",
+    "photographer": "Linden schulz",
+    "notes": "",
+    "original_name": "unnamed(8).jpg"
+  },
+  {
+    "file": "photos/gallery/m31.jpg",
+    "page": "gallery",
+    "description": "M31,",
+    "photographer": "Linden schulz",
+    "notes": "one of my favourite andromeda galaxy nebula photos",
+    "original_name": "unnamed(9).jpg"
+  },
+  {
+    "file": "photos/gallery/veil-complex.jpg",
+    "page": "gallery",
+    "description": "Veil complex",
+    "photographer": "Linden schulz",
+    "notes": "nice image, big  seestar s30 pro mosiac",
+    "original_name": "unnamed(10).jpg"
+  },
+  {
+    "file": "photos/gallery/dumbell-nebula.jpg",
+    "page": "gallery",
+    "description": "dumbell nebula,",
+    "photographer": "Linden schulz",
+    "notes": "same as the dumbell nebula photo for ingress, dont do duplicates",
+    "original_name": "unnamed(11).jpg"
+  },
+  {
+    "file": "photos/events/viewing-sign-for-crac-at-sidewalk-astronomy-event.jpg",
+    "page": "events",
+    "description": "Viewing sign for CRAC at SIDEWALK ASTRONOMY EVENT",
+    "photographer": "Linden schulz",
+    "notes": "gallery or events",
+    "original_name": "unnamed(14).jpg"
+  },
+  {
+    "file": "photos/gallery/amazying-up-close-image-of-jupiter-and-one-of-its-.jpg",
+    "page": "gallery",
+    "description": "AMAZYING UP CLOSE IMAGE OF JUPITER AND ONE OF ITS MOONS",
+    "photographer": "Cal dawson",
+    "notes": "",
+    "original_name": "unnamed(2).jpg"
+  },
+  {
+    "file": "photos/gallery/amazing-crescent-nebula.jpg",
+    "page": "gallery",
+    "description": "AMAZING CRESCENT NEBULA",
+    "photographer": "Cal dawson",
+    "notes": "member photo other then me so make sure featured with cals other photos in photo gallery and other members",
+    "original_name": "unnamed(3).jpg"
+  },
+  {
+    "file": "photos/gallery/north-aerican-nebula.jpg",
+    "page": "gallery",
+    "description": "north aerican nebula",
+    "photographer": "Cal dawson",
+    "notes": "amazing member photo",
+    "original_name": "unnamed(4).jpg"
+  },
+  {
+    "file": "photos/gallery/veil-complex-2.jpg",
+    "page": "gallery",
+    "description": "veil complex",
+    "photographer": "Linden Schulz",
+    "notes": "",
+    "original_name": "unnamed(5).jpg"
+  },
+  {
+    "file": "photos/gallery/leo-triplet-2.jpg",
+    "page": "gallery",
+    "description": "Leo Triplet",
+    "photographer": "Linden Schulz",
+    "notes": "",
+    "original_name": "unnamed(6).jpg"
+  },
+  {
+    "file": "photos/events/moon.jpg",
+    "page": "events",
+    "description": "MOon",
+    "photographer": "Linden Schulz",
+    "notes": "clear dark black background with full moon, coukd blend nicely with a feature of websit eor something wherever",
+    "original_name": "unnamed(1).jpg"
+  },
+  {
+    "file": "photos/logo/stellarium-logo-use-if-needed.png",
+    "page": "logo",
+    "description": "stellarium logo, use if needed",
+    "photographer": "Linden Schulz",
+    "notes": "",
+    "original_name": "icon-180.png"
+  },
+  {
+    "file": "photos/logo/iss-location-map.png",
+    "page": "logo",
+    "description": "ISS LOCATION MAP",
+    "photographer": "Linden Schulz",
+    "notes": "try to get our iss tracker live, this was just what the site puleld for map. ignore this one",
+    "original_name": "2(3).png"
+  },
+  {
+    "file": "photos/logo/aurora-forecast.jpg",
+    "page": "logo",
+    "description": "AURORA forecast",
+    "photographer": "NOAA",
+    "notes": "cdata thing that would pull the aurora forecasst from NOAA live, would like to get working",
+    "original_name": "aurora-forecast-northern-hemisphere.jpg"
+  },
+  {
+    "file": "photos/logo/solar-disk.jpg",
+    "page": "logo",
+    "description": "SOLAR DISK",
+    "photographer": "NOAA",
+    "notes": "would show live solar disk",
+    "original_name": "SDO_HMIIF_1024.jpg"
+  }
+]
