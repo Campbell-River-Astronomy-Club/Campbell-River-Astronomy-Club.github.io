@@ -781,7 +781,6 @@ function initWeek(){
 
 /* ---------------- member account page (v2.7) ---------------- */
 var PREF_LABELS = [
-  ['newsletter', 'Club newsletter', 'Every two months, plus special editions.'],
   ['weekly', 'This week’s sky', 'Fridays: the best night of the week and what to look at.'],
   ['clear', 'Clear-sky alerts', 'An afternoon email when a clear night is forecast.'],
   ['aurora', 'Aurora alerts', 'When NOAA forecasts a storm strong enough to see from Campbell River.']
@@ -812,7 +811,7 @@ function initAccount(){
     var prefs = PREF_LABELS.map(function(p){ return '<label class="acct-toggle"><input type="checkbox" name="' + p[0] + '"' + (m.prefs[p[0]] ? ' checked' : '') + '><span><b>' + p[1] + '</b><small>' + p[2] + '</small></span></label>'; }).join('');
     view((msg || '') +
       '<div class="acct-grid"><div class="acct-card"><span class="t-label">Member since ' + esc(m.since) + '</span><h2 class="t-h3">' + esc(m.name || 'Member') + '</h2><p class="acct-email">' + esc(m.email) + '</p>' +
-      '<form class="form acct-form" id="acct-prefs"><fieldset><legend>Emails you get</legend>' + prefs + '</fieldset>' +
+      '<form class="form acct-form" id="acct-prefs"><fieldset><legend>Emails you get</legend>' + prefs + '<p class="t-small mt-0">The club newsletter goes to every member. To stop it, reply “unsubscribe” to any issue.</p></fieldset>' +
       '<label>Name<input type="text" name="name" value="' + esc(m.name) + '" autocomplete="name"></label>' +
       '<label>Phone <span class="hint">(optional)</span><input type="tel" name="phone" value="' + esc(m.phone) + '" autocomplete="tel"></label>' +
       '<button class="btn btn-primary" type="submit">Save changes</button><p class="form-msg" aria-live="polite"></p></form></div>' +
