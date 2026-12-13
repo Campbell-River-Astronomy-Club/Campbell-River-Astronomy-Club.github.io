@@ -217,6 +217,43 @@ function initTonight(){
     var nf = full && newm ? (full.date < newm.date ? 'Next full Moon ' + day(full.date) : 'Next new Moon ' + day(newm.date) + ', the darkest skies of the month') : '';
     set('next', nf);
   }catch(e){ box.querySelector('[data-t="sunset"]').textContent = 'Unavailable'; if(window.console) console.warn(e); }
+
+  initSkyBackdrop(box);
+}
+
+/* ---------------- live sky backdrop for the Tonight strip ---------------- */
+// Reads the current weather for Campbell River and paints a matching sky:
+// stars or blue sky when clear, drifting cloud, rain, snow or fog.
+function skyScene(code, cloud, isDay){
+  if(code >= 95) return {k:'rain', storm:true, label:'Thunderstorms'};
+  if((code >= 71 && code <= 77) || code === 85 || code === 86) return {k:'snow', label: code === 77 ? 'Snow grains' : code >= 85 ? 'Snow showers' : 'Snow'};
+  if((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return {k:'rain', label: code <= 57 ? 'Drizzle' : code >= 80 ? 'Rain showers' : 'Rain'};
+  if(code === 45 || code === 48) return {k:'fog', label:'Fog'};
+  if(code === 3 || cloud >= 85) return {k:'cloudy', label:'Overcast'};
+  if(code === 2 || cloud >= 40) return {k:'partly', label:'Partly cloudy'};
+  return {k:'clear', label: isDay ? (code === 1 ? 'Mainly sunny' : 'Sunny') : (code === 1 ? 'Mostly clear' : 'Clear')};
+}
+function initSkyBackdrop(box){
+  var sky = box.querySelector('.tn-sky'); if(!sky || !window.fetch) return;
+  var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON + '&current=temperature_2m,weather_code,cloud_cover,is_day,wind_speed_10m&timezone=' + encodeURIComponent(TZ);
+  fetch(url).then(function(r){ return r.json(); }).then(function(d){
+    var c = d.current, sc = skyScene(c.weather_code, c.cloud_cover, c.is_day === 1);
+    var html = '', i, rnd = function(a, b){ return a + Math.random() * (b - a); };
+    var clear = sc.k === 'clear' || sc.k === 'partly';
+    if(clear && !c.is_day){
+      for(i = 0; i < 90; i++) html += '<i class="st" style="left:' + rnd(0,100).toFixed(2) + '%;top:' + rnd(0,100).toFixed(2) + '%;--s:' + rnd(1,2.6).toFixed(1) + 'px;--d:' + rnd(2.5,6).toFixed(1) + 's;--o:' + rnd(.35,1).toFixed(2) + ';animation-delay:-' + rnd(0,6).toFixed(1) + 's"></i>';
+    }
+    var clouds = sc.k === 'partly' ? 3 : (sc.k === 'cloudy' || sc.k === 'rain' || sc.k === 'snow') ? 5 : 0;
+    for(i = 0; i < clouds; i++) html += '<i class="cl" style="top:' + rnd(-30,55).toFixed(0) + '%;--w:' + rnd(28,48).toFixed(0) + '%;--t:' + rnd(90,170).toFixed(0) + 's;animation-delay:-' + rnd(0,170).toFixed(0) + 's"></i>';
+    if(sc.k === 'rain') html += '<i class="rn"></i><i class="rn rn2"></i>';
+    if(sc.k === 'snow') html += '<i class="sn"></i><i class="sn sn2"></i>';
+    if(sc.k === 'fog') html += '<i class="fg"></i><i class="fg fg2"></i>';
+    if(sc.storm) html += '<i class="fl"></i>';
+    sky.innerHTML = html;
+    box.classList.add('sky-on', 'sky-' + sc.k, c.is_day ? 'sky-day' : 'sky-night');
+    var now = box.querySelector('[data-t="now"]');
+    if(now) now.textContent = 'Right now: ' + sc.label + ', ' + Math.round(c.temperature_2m) + '°C, ' + c.cloud_cover + '% cloud, wind ' + Math.round(c.wind_speed_10m) + ' km/h';
+  }).catch(function(){});
 }
 
 /* ---------------- sky events for the next 12 months ---------------- */
