@@ -37,6 +37,7 @@ Forms post to a Google Apps Script web app in the club's Google account (set `FO
 
 ## Version history
 
+- 2.5 (December 12, 2026): six new photos by Linden Schulz (Heart and Soul mosaic, Crescent Nebula, Pleiades, Triangulum Galaxy, Leo Triplet, first quarter Moon); This week’s sky now shows club photos for these targets and adds the Crescent Nebula.
 - 2.4 (December 12, 2026): observing score out of 10 with hourly bars, factor breakdown and a seven-night outlook; new This week’s sky page with the best night, the Moon, planets, six targets filtered by gear, events and a weekly tip; score shown on the Tonight strip; Moon rise and set times now match the current night.
 - 2.3 (December 12, 2026): smoother live sky on the Tonight strip, redrawn on a canvas in the style of a phone weather app, with soft cloud banks, falling rain streaks, drifting snow and twinkling stars; pauses when off screen.
 - 2.2 (December 12, 2026): the Tonight strip shows the current weather in Campbell River, with a matching animated sky (stars, blue sky, cloud, rain, snow, fog or storm).
