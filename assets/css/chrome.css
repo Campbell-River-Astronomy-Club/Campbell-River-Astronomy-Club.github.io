@@ -63,7 +63,7 @@ html.night .c-a11y{filter:invert(1) url(#nightred) brightness(0.85)}
 .c-join:hover{background:#0b8aa1; color:#fff}
 .c-menu-btn{display:none}
 .c-header :focus-visible{outline:2px solid var(--c-cyan); outline-offset:2px}
-@media (max-width:1180px){
+@media (max-width:1260px){
   .c-nav{display:none; position:absolute; left:0; right:0; top:76px; background:#000; flex-direction:column; align-items:stretch; padding:8px 18px 18px; border-bottom:1px solid #1d2128}
   .c-nav.open{display:flex}
   .c-nav a{padding:14px 6px; font-size:1.05rem; border-bottom:1px solid #1a1e24}
@@ -143,3 +143,8 @@ html.night .c-a11y{filter:invert(1) url(#nightred) brightness(0.85)}
 #splash{display:none !important}
 @media (prefers-reduced-motion:reduce){#splash{display:none}}
 @media print{.c-header,.c-subnav,.c-footer,.c-a11y,#splash{display:none !important}}
+/* v2.8 member sign-in in the header */
+.c-acct{text-decoration:none}
+.c-acct-label{display:none}
+@media (min-width:1560px){.c-acct-label{display:inline}}
+.c-nav a, .c-join, .c-iconbtn{white-space:nowrap}

@@ -39,6 +39,7 @@ Forms post to a Google Apps Script web app in the club's Google account (set `FO
 
 ## Version history
 
+- 2.8 (December 12, 2026): member sign-in button in the header and a member feature on the home page; This week’s sky linked from the Tonight strip; Newsletter No. 4 updated with member accounts and alerts, This week’s sky, a Cal Dawson photo spotlight, the Facebook group, plans for 2027 and a note about the new email system.
 - 2.7 (December 12, 2026): member accounts with email-link sign-in and email settings (newsletter, This week’s sky, clear-sky and aurora alerts); forms go to the club’s own server, found through `server.json`, and are saved on the device and sent later when the server is off overnight; privacy and storage notices updated.
 - 2.6 (December 12, 2026): nine photos by Cal Dawson (North America, Orion, Pleiades, Jupiter, Horsehead, Elephant’s Trunk, Eastern Veil, Crescent, Andromeda), replacing his three older, smaller copies; weekly targets with more than one club photo now rotate between them each week.
 - 2.5 (December 12, 2026): six new photos by Linden Schulz (Heart and Soul mosaic, Crescent Nebula, Pleiades, Triangulum Galaxy, Leo Triplet, first quarter Moon); This week’s sky now shows club photos for these targets and adds the Crescent Nebula.
