@@ -237,23 +237,105 @@ function initSkyBackdrop(box){
   var sky = box.querySelector('.tn-sky'); if(!sky || !window.fetch) return;
   var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON + '&current=temperature_2m,weather_code,cloud_cover,is_day,wind_speed_10m&timezone=' + encodeURIComponent(TZ);
   fetch(url).then(function(r){ return r.json(); }).then(function(d){
-    var c = d.current, sc = skyScene(c.weather_code, c.cloud_cover, c.is_day === 1);
-    var html = '', i, rnd = function(a, b){ return a + Math.random() * (b - a); };
-    var clear = sc.k === 'clear' || sc.k === 'partly';
-    if(clear && !c.is_day){
-      for(i = 0; i < 90; i++) html += '<i class="st" style="left:' + rnd(0,100).toFixed(2) + '%;top:' + rnd(0,100).toFixed(2) + '%;--s:' + rnd(1,2.6).toFixed(1) + 'px;--d:' + rnd(2.5,6).toFixed(1) + 's;--o:' + rnd(.35,1).toFixed(2) + ';animation-delay:-' + rnd(0,6).toFixed(1) + 's"></i>';
-    }
-    var clouds = sc.k === 'partly' ? 3 : (sc.k === 'cloudy' || sc.k === 'rain' || sc.k === 'snow') ? 5 : 0;
-    for(i = 0; i < clouds; i++) html += '<i class="cl" style="top:' + rnd(-30,55).toFixed(0) + '%;--w:' + rnd(28,48).toFixed(0) + '%;--t:' + rnd(90,170).toFixed(0) + 's;animation-delay:-' + rnd(0,170).toFixed(0) + 's"></i>';
-    if(sc.k === 'rain') html += '<i class="rn"></i><i class="rn rn2"></i>';
-    if(sc.k === 'snow') html += '<i class="sn"></i><i class="sn sn2"></i>';
-    if(sc.k === 'fog') html += '<i class="fg"></i><i class="fg fg2"></i>';
-    if(sc.storm) html += '<i class="fl"></i>';
-    sky.innerHTML = html;
-    box.classList.add('sky-on', 'sky-' + sc.k, c.is_day ? 'sky-day' : 'sky-night');
+    var c = d.current, sc = skyScene(c.weather_code, c.cloud_cover, c.is_day === 1), day = c.is_day === 1;
+    box.classList.add('sky-on', 'sky-' + sc.k, day ? 'sky-day' : 'sky-night');
     var now = box.querySelector('[data-t="now"]');
     if(now) now.textContent = 'Right now: ' + sc.label + ', ' + Math.round(c.temperature_2m) + '°C, ' + c.cloud_cover + '% cloud, wind ' + Math.round(c.wind_speed_10m) + ' km/h';
+    skyCanvas(sky, sc, day, c.weather_code);
   }).catch(function(){});
+}
+function skyCanvas(sky, sc, day, code){
+  var cv = document.createElement('canvas'); sky.appendChild(cv);
+  var ctx = cv.getContext('2d'); if(!ctx) return;
+  var W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), R = Math.random;
+  var stars = [], drops = [], flakes = [], clouds = [], fogs = [], flash = 0, nextFlash = 4 + R()*6;
+  var reduce = function(){ return document.documentElement.classList.contains('a11y-motion') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); };
+  // One soft cloud, pre-drawn once: a cluster of overlapping radial puffs.
+  var cloudSprite = function(w, alpha, tint){
+    var h = w * 0.5, s = document.createElement('canvas'); s.width = w; s.height = h;
+    var g = s.getContext('2d'), n = 9 + Math.floor(R()*5);
+    for(var i = 0; i < n; i++){
+      var x = w*(0.15 + 0.7*R()), y = h*(0.45 + 0.25*(R()-0.5)), r = w*(0.12 + 0.12*R());
+      var gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, 'rgba(' + tint + ',' + alpha + ')'); gr.addColorStop(0.55, 'rgba(' + tint + ',' + (alpha*0.55) + ')'); gr.addColorStop(1, 'rgba(' + tint + ',0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill();
+    }
+    return s;
+  };
+  var setup = function(){
+    var r = sky.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height);
+    cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var area = W*H, i;
+    stars = []; drops = []; flakes = []; clouds = []; fogs = [];
+    if(!day && (sc.k === 'clear' || sc.k === 'partly')){
+      for(i = 0; i < area/3200; i++) stars.push({x:R()*W, y:R()*H, r:0.4 + R()*1.1, a:0.25 + R()*0.7, p:R()*6.28, s:0.4 + R()*1.2});
+    }
+    var nc = {clear:0, partly:4, cloudy:9, rain:10, snow:8, fog:3}[sc.k] || 0;
+    var tint = day ? '255,255,255' : '150,165,185';
+    var alpha = {partly:0.26, cloudy:0.15, rain:0.14, snow:0.15, fog:0.12}[sc.k] || 0.15;
+    if(!day) alpha *= 0.6;
+    for(i = 0; i < nc; i++){
+      var cw = Math.max(260, W*(0.35 + R()*0.35));
+      // heavy weather keeps its cloud bank near the top, like a phone weather app
+      var top = (sc.k === 'partly') ? R()*H*0.7 - cw*0.15 : -cw*0.22 + R()*H*0.28;
+      clouds.push({img:cloudSprite(Math.round(cw), alpha, tint), x:R()*(W + cw) - cw, y:top, v:(4 + R()*7) * (sc.k === 'partly' ? 1 : 0.7)});
+    }
+    if(sc.k === 'rain'){
+      var dens = code <= 57 ? 2600 : (code >= 80 || code === 65) ? 1100 : 1600;
+      for(i = 0; i < area/dens; i++) drops.push(newDrop(true));
+    }
+    if(sc.k === 'snow') for(i = 0; i < area/2600; i++) flakes.push({x:R()*W, y:R()*H, r:0.8 + R()*2.2, v:14 + R()*26, sw:R()*6.28, a:0.45 + R()*0.5});
+    if(sc.k === 'fog') for(i = 0; i < 4; i++) fogs.push({y:H*(0.15 + i*0.22), h:H*0.35, x:R()*W, v:3 + R()*5});
+  };
+  var newDrop = function(anywhere){
+    var z = R();             // depth: far drops are short, faint and slow
+    return {x:R()*(W + 40) - 20, y:anywhere ? R()*H : -40 - R()*60, l:8 + z*26, v:420 + z*520, w:0.6 + z*0.9, a:0.10 + z*0.32};
+  };
+  var t0 = performance.now(), last = t0, running = false, visible = true;
+  var frame = function(now){
+    var dt = Math.min(0.05, (now - last)/1000), t = (now - t0)/1000; last = now;
+    ctx.clearRect(0, 0, W, H);
+    var i, o;
+    for(i = 0; i < stars.length; i++){ o = stars[i];
+      ctx.globalAlpha = o.a * (0.65 + 0.35*Math.sin(t*o.s + o.p)); ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, 6.2832); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    for(i = 0; i < clouds.length; i++){ o = clouds[i];
+      o.x += o.v*dt; if(o.x > W) o.x = -o.img.width;
+      ctx.drawImage(o.img, o.x, o.y); }
+    if(drops.length){
+      ctx.lineCap = 'round'; var slant = 0.07;
+      for(i = 0; i < drops.length; i++){ o = drops[i];
+        o.y += o.v*dt; o.x += o.v*slant*dt;
+        if(o.y - o.l > H){ drops[i] = newDrop(false); continue; }
+        var g = ctx.createLinearGradient(o.x, o.y - o.l, o.x + o.l*slant, o.y);
+        g.addColorStop(0, 'rgba(225,235,248,0)'); g.addColorStop(1, 'rgba(225,235,248,' + o.a + ')');
+        ctx.strokeStyle = g; ctx.lineWidth = o.w;
+        ctx.beginPath(); ctx.moveTo(o.x - o.l*slant, o.y - o.l); ctx.lineTo(o.x, o.y); ctx.stroke(); }
+    }
+    for(i = 0; i < flakes.length; i++){ o = flakes[i];
+      o.y += o.v*dt; o.sw += dt*0.9; o.x += Math.sin(o.sw)*12*dt;
+      if(o.y > H + 4){ o.y = -4; o.x = R()*W; }
+      ctx.globalAlpha = o.a; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, 6.2832); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    for(i = 0; i < fogs.length; i++){ o = fogs[i];
+      o.x += o.v*dt; if(o.x > W) o.x -= W;
+      var fg = ctx.createLinearGradient(0, o.y, 0, o.y + o.h);
+      fg.addColorStop(0, 'rgba(230,234,240,0)'); fg.addColorStop(0.5, 'rgba(230,234,240,' + (day ? 0.16 : 0.07) + ')'); fg.addColorStop(1, 'rgba(230,234,240,0)');
+      ctx.fillStyle = fg; ctx.fillRect(0, o.y, W, o.h); }
+    if(sc.storm){
+      nextFlash -= dt; if(nextFlash <= 0){ flash = 1; nextFlash = 6 + R()*9; }
+      if(flash > 0){ ctx.fillStyle = 'rgba(220,230,255,' + (0.22*flash) + ')'; ctx.fillRect(0, 0, W, H); flash = Math.max(0, flash - dt*3.5); }
+    }
+    if(running) requestAnimationFrame(frame);
+  };
+  var start = function(){ if(running || reduce() || !visible || document.hidden) return; running = true; last = performance.now(); requestAnimationFrame(frame); };
+  var stop = function(){ running = false; };
+  setup(); frame(performance.now());   // first frame, also the still image when motion is off
+  start();
+  var rt; window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(function(){ setup(); if(!running) frame(performance.now()); }, 150); });
+  document.addEventListener('visibilitychange', function(){ document.hidden ? stop() : start(); });
+  if('IntersectionObserver' in window) new IntersectionObserver(function(e){ visible = e[0].isIntersecting; visible ? start() : stop(); }).observe(sky);
 }
 
 /* ---------------- sky events for the next 12 months ---------------- */
