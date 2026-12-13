@@ -17,6 +17,8 @@ Live site: https://campbell-river-astronomy-club.github.io
 | `publications.html` | Ingress magazine and the newsletter |
 | `publications/` | Magazine reader pages, page images and PDFs |
 | `about.html` | About, partners, contact and credits |
+| `account/` | Member account (sign in, email settings) |
+| `server.json` | Current address of the club server, updated automatically by the server |
 | `ingress/` | Project Ingress: overview, transit planner, photometry lab, open roles |
 | `privacy.html`, `cookies.html`, `terms.html`, `accessibility.html` | Policies |
 | `assets/` | Styles, scripts, fonts and images |
@@ -37,6 +39,7 @@ Forms post to a Google Apps Script web app in the club's Google account (set `FO
 
 ## Version history
 
+- 2.7 (December 12, 2026): member accounts with email-link sign-in and email settings (newsletter, This week’s sky, clear-sky and aurora alerts); forms go to the club’s own server, found through `server.json`, and are saved on the device and sent later when the server is off overnight; privacy and storage notices updated.
 - 2.6 (December 12, 2026): nine photos by Cal Dawson (North America, Orion, Pleiades, Jupiter, Horsehead, Elephant’s Trunk, Eastern Veil, Crescent, Andromeda), replacing his three older, smaller copies; weekly targets with more than one club photo now rotate between them each week.
 - 2.5 (December 12, 2026): six new photos by Linden Schulz (Heart and Soul mosaic, Crescent Nebula, Pleiades, Triangulum Galaxy, Leo Triplet, first quarter Moon); This week’s sky now shows club photos for these targets and adds the Crescent Nebula.
 - 2.4 (December 12, 2026): observing score out of 10 with hourly bars, factor breakdown and a seven-night outlook; new This week’s sky page with the best night, the Moon, planets, six targets filtered by gear, events and a weekly tip; score shown on the Tonight strip; Moon rise and set times now match the current night.

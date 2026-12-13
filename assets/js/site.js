@@ -7,7 +7,8 @@ var $ = function(s, r){ return (r||document).querySelector(s); };
 var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
 var store = {
   get: function(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
-  set: function(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  set: function(k,v){ try{ localStorage.setItem(k,v); }catch(e){} },
+  del: function(k){ try{ localStorage.removeItem(k); }catch(e){} }
 };
 
 /* ---------------- accessibility settings ---------------- */
@@ -82,7 +83,7 @@ document.addEventListener('DOMContentLoaded', function(){
   // year in footer
   $$('[data-year]').forEach(function(el){ el.textContent = new Date().getFullYear(); });
 
-  initEmbeds(); initForms(); initGallery();
+  initEmbeds(); initForms(); initGallery(); initAccount(); sendQueued();
   if(window.Astronomy){ initTonight(); initSkyEvents(); initScore(); initWeek(); }
   initLive();
 });
@@ -115,14 +116,79 @@ function formBody(form){
   return out;
 }
 window.cracSubmit = function(form){
-  var body = formBody(form);
+  var body = formBody(form), formName = body.get('form') || 'contact';
   var backup = function(){ return fetch(FALLBACK_URL, {method:'POST', body:formBody(form), headers:{'Accept':'application/json'}}).then(function(r){ if(!r.ok) throw new Error('failed'); return {ok:true}; }); };
-  if(!FORMS_URL) return backup();
-  return fetch(FORMS_URL, {method:'POST', body:body}).then(function(r){ return r.json(); }).then(function(j){
-    if(!j.ok){ var e = new Error(j.error || 'failed'); e.user = true; throw e; }
-    return j;
-  }).catch(function(err){ if(err && err.user) throw err; return backup(); });
+  var appsScript = function(){
+    if(!FORMS_URL) return backup();
+    return fetch(FORMS_URL, {method:'POST', body:body}).then(function(r){ return r.json(); }).then(function(j){
+      if(!j.ok){ var e = new Error(j.error || 'failed'); e.user = true; throw e; }
+      return j;
+    }).catch(function(err){ if(err && err.user) throw err; return backup(); });
+  };
+  return findServer().then(function(s){
+    if(s.mode === 'none') return appsScript();          // club server not set up yet
+    if(s.mode === 'down'){
+      var data = {}; body.forEach(function(v, k){ data[k] = v; }); data.queued_at = new Date().toISOString();
+      var q = queueRead(); q.push({form:formName, data:data}); queueWrite(q);
+      return {ok:true, queued:true};
+    }
+    return fetch(s.url + '/api/forms/' + formName, {method:'POST', body:body}).then(function(r){ return r.json(); }).then(function(j){
+      if(!j.ok){ var e = new Error(j.error || 'failed'); e.user = true; throw e; }
+      return j;
+    });
+  });
 };
+/* ---------------- club server (v2.7) ----------------
+   The club's own server runs in Campbell River from about 7 AM to 11 PM. Its current
+   address is published in server.json. Forms and member accounts use it; when it is
+   off, forms are saved on this device and sent automatically next time. */
+var SERVER = {p: null};
+var QUEUE_KEY = 'crac-form-queue', SESSION_KEY = 'crac-session';
+function rootPath(){ var l = document.querySelector('link[href*="site.css"]'); return l ? (l.getAttribute('href').match(/^(\.\.\/)*/) || [''])[0] : ''; }
+function withTimeout(p, ms){ return new Promise(function(res, rej){ var t = setTimeout(function(){ rej(new Error('timeout')); }, ms); p.then(function(v){ clearTimeout(t); res(v); }, function(e){ clearTimeout(t); rej(e); }); }); }
+// Resolves to {mode:'none'} (no server published yet), {mode:'up', url} or {mode:'down'}.
+function findServer(){
+  if(SERVER.p) return SERVER.p;
+  SERVER.p = fetch(rootPath() + 'server.json?t=' + Date.now(), {cache:'no-store'}).then(function(r){
+    if(!r.ok) return {mode:'none'};
+    return r.json().then(function(j){
+      if(!j || !j.url) return {mode:'none'};
+      var url = String(j.url).replace(/\/$/, '');
+      return withTimeout(fetch(url + '/api/health', {cache:'no-store'}), 3000).then(function(h){ return h.ok ? {mode:'up', url:url} : {mode:'down'}; }, function(){ return {mode:'down'}; });
+    });
+  }).catch(function(){ return {mode:'none'}; });
+  return SERVER.p;
+}
+function api(path, opts){
+  return findServer().then(function(s){
+    if(s.mode !== 'up'){ var e = new Error('resting'); e.resting = true; throw e; }
+    opts = opts || {}; opts.headers = opts.headers || {};
+    var tok = store.get(SESSION_KEY); if(tok && opts.auth !== false) opts.headers['Authorization'] = 'Bearer ' + tok;
+    return fetch(s.url + path, opts).then(function(r){ return r.json().then(function(j){ j._status = r.status; return j; }); });
+  });
+}
+function queueRead(){ try{ return JSON.parse(store.get(QUEUE_KEY) || '[]'); }catch(e){ return []; } }
+function queueWrite(q){ store.set(QUEUE_KEY, JSON.stringify(q.slice(-10))); }
+function sendQueued(){
+  var q = queueRead(); if(!q.length) return;
+  findServer().then(function(s){
+    if(s.mode !== 'up') return;
+    var left = [], sent = 0;
+    return q.reduce(function(p, item){
+      return p.then(function(){
+        return fetch(s.url + '/api/forms/' + item.form, {method:'POST', body:new URLSearchParams(item.data)}).then(function(r){ if(r.ok) sent++; else if(r.status >= 500) left.push(item); }, function(){ left.push(item); });
+      });
+    }, Promise.resolve()).then(function(){
+      queueWrite(left);
+      if(sent) toast(sent === 1 ? 'Your saved form has been sent. Check your inbox for a confirmation.' : sent + ' saved forms have been sent. Check your inbox for confirmations.');
+    });
+  });
+}
+function toast(msg){
+  var t = document.createElement('div'); t.className = 'c-toast'; t.setAttribute('role', 'status'); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(function(){ t.classList.add('out'); setTimeout(function(){ t.remove(); }, 400); }, 6000);
+}
+
 function initForms(){
   $$('form[data-ajax]').forEach(function(form){
     var msg = form.querySelector('.form-msg'), btn = form.querySelector('button[type=submit]');
@@ -130,9 +196,11 @@ function initForms(){
       e.preventDefault();
       if(btn) btn.disabled = true;
       if(msg){ msg.className = 'form-msg'; msg.textContent = 'Sending…'; }
-      window.cracSubmit(form).then(function(){
+      window.cracSubmit(form).then(function(res){
         form.reset();
-        if(msg){ msg.className = 'form-msg ok'; msg.textContent = form.dataset.done || 'Thank you. We have received your message, and a confirmation is on its way to your inbox.'; }
+        if(msg){ msg.className = 'form-msg ok'; msg.textContent = res && res.queued ?
+          'Saved. Our online forms are resting overnight (the club server is off from 11 PM to 7 AM). Your form is saved on this device and will send automatically the next time you open this website after 7 AM.' :
+          (form.dataset.done || 'Thank you. We have received your message, and a confirmation is on its way to your inbox.'); }
       }).catch(function(err){
         if(msg){ msg.className = 'form-msg err'; msg.textContent = (err && err.message && err.message !== 'failed' && err.message.length < 140 ? err.message + ' ' : '') + 'If this keeps happening, email campbellriverastronomyclub@gmail.com.'; }
       }).then(function(){ if(btn) btn.disabled = false; });
@@ -708,6 +776,98 @@ function initWeek(){
   // ---- tip of the week
   var tip = document.getElementById('tip');
   if(tip){ var tp = D.tips[wk % D.tips.length]; tip.querySelector('h2').textContent = tp[0]; tip.querySelector('p').textContent = tp[1]; }
+}
+
+
+/* ---------------- member account page (v2.7) ---------------- */
+var PREF_LABELS = [
+  ['newsletter', 'Club newsletter', 'Every two months, plus special editions.'],
+  ['weekly', 'This week’s sky', 'Fridays: the best night of the week and what to look at.'],
+  ['clear', 'Clear-sky alerts', 'An afternoon email when a clear night is forecast.'],
+  ['aurora', 'Aurora alerts', 'When NOAA forecasts a storm strong enough to see from Campbell River.']
+];
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function initAccount(){
+  var box = document.getElementById('account'); if(!box) return;
+  var q = new URLSearchParams(location.search), tok = q.get('token'), unsub = q.get('unsub');
+  if(tok || unsub) history.replaceState(null, '', location.pathname);   // keep one-time codes out of history
+  var view = function(html){ box.innerHTML = html; box.focus && box.focus(); };
+  var note = function(kind, text){ return '<p class="acct-note ' + kind + '" role="status">' + esc(text) + '</p>'; };
+  var resting = function(){ view('<div class="acct-card"><h2 class="t-h3">Accounts are resting overnight</h2><p>The club server is switched off from 11 PM to 7 AM. Member accounts are back after 7 AM.</p><p class="t-small">Need something now? Email <a href="mailto:campbellriverastronomyclub@gmail.com">campbellriverastronomyclub@gmail.com</a>.</p></div>'); };
+  var fail = function(e){ if(e && e.resting) return resting(); view('<div class="acct-card">' + note('err', 'We could not reach the club server. Please try again in a minute.') + '</div>'); };
+  var signedOut = function(msg){
+    view('<div class="acct-card">' + (msg || '') + '<h2 class="t-h3">Sign in to your member account</h2><p>Enter the email you joined with. We will email you a one-time sign-in link, so there is no password to remember.</p>' +
+      '<form class="form acct-form" id="acct-signin"><label>Email<input type="email" name="email" required autocomplete="email"></label><button class="btn btn-primary" type="submit">Email me a sign-in link</button><p class="form-msg" aria-live="polite"></p></form>' +
+      '<p class="t-small mt-2">Not a member yet? <a href="' + rootPath() + 'join.html#membership">Join free</a>.</p></div>');
+    var f = document.getElementById('acct-signin');
+    f.addEventListener('submit', function(e){
+      e.preventDefault(); var m = f.querySelector('.form-msg'), b = f.querySelector('button'); b.disabled = true; m.className = 'form-msg'; m.textContent = 'Sending…';
+      api('/api/auth/request-link', {method:'POST', auth:false, body:new URLSearchParams({email:f.email.value})}).then(function(j){
+        m.className = 'form-msg ' + (j.ok ? 'ok' : 'err'); m.textContent = j.ok ? j.message : j.error;
+      }).catch(function(err){ m.className = 'form-msg err'; m.textContent = err && err.resting ? 'Accounts are resting overnight (11 PM to 7 AM). Please try again after 7 AM.' : 'We could not reach the club server. Please try again.'; })
+        .then(function(){ b.disabled = false; });
+    });
+  };
+  var signedIn = function(m, msg){
+    var prefs = PREF_LABELS.map(function(p){ return '<label class="acct-toggle"><input type="checkbox" name="' + p[0] + '"' + (m.prefs[p[0]] ? ' checked' : '') + '><span><b>' + p[1] + '</b><small>' + p[2] + '</small></span></label>'; }).join('');
+    view((msg || '') +
+      '<div class="acct-grid"><div class="acct-card"><span class="t-label">Member since ' + esc(m.since) + '</span><h2 class="t-h3">' + esc(m.name || 'Member') + '</h2><p class="acct-email">' + esc(m.email) + '</p>' +
+      '<form class="form acct-form" id="acct-prefs"><fieldset><legend>Emails you get</legend>' + prefs + '</fieldset>' +
+      '<label>Name<input type="text" name="name" value="' + esc(m.name) + '" autocomplete="name"></label>' +
+      '<label>Phone <span class="hint">(optional)</span><input type="tel" name="phone" value="' + esc(m.phone) + '" autocomplete="tel"></label>' +
+      '<button class="btn btn-primary" type="submit">Save changes</button><p class="form-msg" aria-live="polite"></p></form></div>' +
+      '<div><div class="acct-card"><h2 class="t-h3">Change your email</h2><p>We will send a confirmation link to the new address. Your email changes once you open it.</p>' +
+      '<form class="form acct-form" id="acct-email"><label>New email<input type="email" name="email" required autocomplete="email"></label><button class="btn btn-ghost" type="submit">Send confirmation</button><p class="form-msg" aria-live="polite"></p></form></div>' +
+      '<div class="acct-card"><h2 class="t-h3">Sign out or leave</h2><div class="btn-row"><button class="btn btn-ghost" type="button" id="acct-out">Sign out</button><button class="btn btn-danger" type="button" id="acct-del">Delete my account</button></div><p class="form-msg" id="acct-del-msg" aria-live="polite"></p></div></div></div>');
+    var pf = document.getElementById('acct-prefs');
+    pf.addEventListener('submit', function(e){
+      e.preventDefault(); var msgEl = pf.querySelector('.form-msg'), data = new URLSearchParams();
+      PREF_LABELS.forEach(function(p){ data.append(p[0], pf[p[0]].checked ? 'true' : 'false'); });
+      data.append('name', pf.name.value); data.append('phone', pf.phone.value);
+      msgEl.className = 'form-msg'; msgEl.textContent = 'Saving…';
+      api('/api/account/preferences', {method:'POST', body:data}).then(function(j){
+        if(j._status === 401){ store.del(SESSION_KEY); return signedOut(note('err', 'Please sign in again.')); }
+        msgEl.className = 'form-msg ' + (j.ok ? 'ok' : 'err'); msgEl.textContent = j.ok ? 'Saved.' : j.error;
+      }).catch(fail);
+    });
+    var ef = document.getElementById('acct-email');
+    ef.addEventListener('submit', function(e){
+      e.preventDefault(); var msgEl = ef.querySelector('.form-msg'); msgEl.className = 'form-msg'; msgEl.textContent = 'Sending…';
+      api('/api/account/email', {method:'POST', body:new URLSearchParams({email:ef.email.value})}).then(function(j){
+        msgEl.className = 'form-msg ' + (j.ok ? 'ok' : 'err'); msgEl.textContent = j.ok ? j.message : j.error;
+      }).catch(fail);
+    });
+    document.getElementById('acct-out').addEventListener('click', function(){
+      api('/api/auth/logout', {method:'POST'}).catch(function(){}).then(function(){ store.del(SESSION_KEY); signedOut(note('ok', 'You are signed out.')); });
+    });
+    var del = document.getElementById('acct-del'), armed = false;
+    del.addEventListener('click', function(){
+      var dm = document.getElementById('acct-del-msg');
+      if(!armed){ armed = true; del.textContent = 'Yes, delete my account'; dm.className = 'form-msg err'; dm.textContent = 'This removes your membership and all your email settings. Select the button again to confirm.'; return; }
+      api('/api/account/delete', {method:'POST'}).then(function(j){
+        if(j.ok){ store.del(SESSION_KEY); signedOut(note('ok', 'Your account has been deleted. You are always welcome back.')); }
+      }).catch(fail);
+    });
+  };
+  var load = function(msg){
+    if(!store.get(SESSION_KEY)) return signedOut(msg);
+    api('/api/account').then(function(j){
+      if(!j.ok){ store.del(SESSION_KEY); return signedOut(msg || note('err', 'Please sign in again.')); }
+      signedIn(j.member, msg);
+    }).catch(fail);
+  };
+  view('<div class="acct-card"><p class="t-small">Connecting to the club server…</p></div>');
+  if(tok){
+    api('/api/auth/verify', {method:'POST', auth:false, headers:{'Content-Type':'application/json'}, body:JSON.stringify({token:tok})}).then(function(j){
+      if(!j.ok) return load(note('err', j.error));
+      store.set(SESSION_KEY, j.session);
+      signedIn(j.member, note('ok', j.changed ? 'Your email has been changed.' : 'You are signed in.'));
+    }).catch(fail);
+  } else if(unsub){
+    api('/api/unsubscribe', {method:'POST', auth:false, body:new URLSearchParams({code:unsub})}).then(function(j){
+      load(note(j.ok ? 'ok' : 'err', j.ok ? j.message + ' Sign in to change any of your emails.' : j.error));
+    }).catch(fail);
+  } else load();
 }
 
 /* ---------------- gallery ---------------- */
