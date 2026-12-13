@@ -18,9 +18,9 @@
 <link rel="icon" type="image/png" sizes="48x48" href="assets/img/brand/favicon-48.png">
 <link rel="apple-touch-icon" href="assets/img/brand/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="stylesheet" href="assets/css/fonts.css?v=2.3">
-<link rel="stylesheet" href="assets/css/chrome.css?v=2.3">
-<link rel="stylesheet" href="assets/css/site.css?v=2.3">
+<link rel="stylesheet" href="assets/css/fonts.css?v=2.4">
+<link rel="stylesheet" href="assets/css/chrome.css?v=2.4">
+<link rel="stylesheet" href="assets/css/site.css?v=2.4">
 
 <script>try{var p=JSON.parse(localStorage.getItem('crac-a11y')||'{}'),h=document.documentElement;if(p.text==='lg')h.classList.add('a11y-text-lg');if(p.text==='xl')h.classList.add('a11y-text-xl');if(p.contrast)h.classList.add('a11y-contrast');else if(p.dark)h.classList.add('a11y-dark');if(p.night||localStorage.getItem('ingress-night')==='1')h.classList.add('night');if(p.motion)h.classList.add('a11y-motion');if(p.font)h.classList.add('a11y-font');if(p.links)h.classList.add('a11y-links');if(sessionStorage.getItem('scode-splash')==='1')h.classList.add('no-splash');}catch(e){}</script>
 </head>
@@ -93,6 +93,7 @@
       <span class="t-label">Tonight over Campbell River</span>
       <h2 class="tn-title" id="tonight-h" data-t="date">Calculating</h2>
       <p class="tn-now" data-t="now" aria-live="polite"></p>
+      <a class="tn-score" data-t="score" href="conditions.html#score" hidden></a>
       <p><span data-t="next"></span>. <a href="conditions.html">Full sky conditions</a></p>
     </div>
     <div class="tn-cell"><span class="t-label">Sunset</span><div class="tn-big" data-t="sunset">–</div><div class="tn-sub" data-t="sunset-sub"></div></div>
@@ -149,7 +150,7 @@
       <span class="t-label on-dark">Sky calendar</span>
       <h2 class="t-h2" id="sky-h">Coming up in the night sky</h2>
       <p class="t-lede mt-2">Meteor showers, full and new Moons, eclipses and planets, calculated for Campbell River. Times are Pacific.</p>
-      <div class="btn-row"><a class="go" href="events.html#sky"><span class="go-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>Full sky calendar</a></div>
+      <div class="btn-row"><a class="btn btn-primary" href="sky-this-week.html">This week’s sky</a><a class="go" href="events.html#sky"><span class="go-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>Full sky calendar</a></div>
     </div>
     <ul class="events-list" id="sky-events" data-max="6" data-days="120" data-kinds="Meteors,Planet,Eclipse,Season,Moon"></ul>
   </div>
@@ -251,6 +252,7 @@
       <div class="c-foot-col"><h2>Explore</h2><ul>
         <li><a href="events.html">Events and sky calendar</a></li>
         <li><a href="conditions.html">Sky conditions</a></li>
+        <li><a href="sky-this-week.html">This week’s sky</a></li>
         <li><a href="gallery.html">Photo gallery</a></li>
         <li><a href="publications.html">Magazine and newsletter</a></li>
         <li><a href="ingress/">Project Ingress</a></li>
@@ -273,13 +275,13 @@
     <div class="c-foot-bottom">
       <span>© <span data-year>2026</span> Campbell River Astronomy Club. All rights reserved. Member photographs © their photographers.</span>
       <nav aria-label="Legal"><a href="privacy.html">Privacy</a><a href="cookies.html">Cookies and storage</a><a href="terms.html">Terms of use</a><a href="accessibility.html">Accessibility</a><a href="sitemap.html">Site map</a></nav>
-      <span>Version 2.3, updated December 12, 2026</span>
+      <span>Version 2.4, updated December 12, 2026</span>
       <a class="c-scode" href="about.html#credits"><img src="assets/img/brand/scode-64.png" width="24" height="24" alt="">Powered by SCODE</a>
     </div>
   </div>
 </footer>
 </div>
-<script src="assets/js/astronomy.min.js?v=2.3" defer></script>
-<script src="assets/js/site.js?v=2.3" defer></script>
+<script src="assets/js/astronomy.min.js?v=2.4" defer></script>
+<script src="assets/js/site.js?v=2.4" defer></script>
 </body>
 </html>

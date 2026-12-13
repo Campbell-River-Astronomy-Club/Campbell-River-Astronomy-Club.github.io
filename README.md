@@ -10,7 +10,8 @@ Live site: https://campbell-river-astronomy-club.github.io
 | --- | --- |
 | `index.html` | Home |
 | `events.html` | Events and the 12-month sky calendar |
-| `conditions.html` | Live sky conditions |
+| `conditions.html` | Live sky conditions and the observing score |
+| `sky-this-week.html` | This week’s sky: best night, Moon, planets, targets |
 | `join.html` | Membership and the Telescope Loan Program |
 | `gallery.html` | Member photo gallery |
 | `publications.html` | Ingress magazine and the newsletter |
@@ -36,6 +37,7 @@ Forms post to a Google Apps Script web app in the club's Google account (set `FO
 
 ## Version history
 
+- 2.4 (December 12, 2026): observing score out of 10 with hourly bars, factor breakdown and a seven-night outlook; new This week’s sky page with the best night, the Moon, planets, six targets filtered by gear, events and a weekly tip; score shown on the Tonight strip; Moon rise and set times now match the current night.
 - 2.3 (December 12, 2026): smoother live sky on the Tonight strip, redrawn on a canvas in the style of a phone weather app, with soft cloud banks, falling rain streaks, drifting snow and twinkling stars; pauses when off screen.
 - 2.2 (December 12, 2026): the Tonight strip shows the current weather in Campbell River, with a matching animated sky (stars, blue sky, cloud, rain, snow, fog or storm).
 - 2.1 (December 12, 2026): Facebook group section on the home page and links on Join, Events and the footer; cloud forecast now lists tonight first in date order and skips hours that are over; the Clear Sky Chart reloads a fresh copy on every visit and every 15 minutes.

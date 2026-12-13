@@ -83,7 +83,7 @@ document.addEventListener('DOMContentLoaded', function(){
   $$('[data-year]').forEach(function(el){ el.textContent = new Date().getFullYear(); });
 
   initEmbeds(); initForms(); initGallery();
-  if(window.Astronomy){ initTonight(); initSkyEvents(); }
+  if(window.Astronomy){ initTonight(); initSkyEvents(); initScore(); initWeek(); }
   initLive();
 });
 
@@ -199,8 +199,8 @@ function initTonight(){
     var w = nightWindow(now);
     var phase = A.MoonPhase(now);
     var illum = A.Illumination(A.Body.Moon, now).phase_fraction;
-    var mrise = A.SearchRiseSet(A.Body.Moon, w.obs, +1, w.set, 1);
-    var mset = A.SearchRiseSet(A.Body.Moon, w.obs, -1, mrise ? mrise.date : w.set, 1);
+    var mrise = A.SearchRiseSet(A.Body.Moon, w.obs, +1, new Date(w.set.getTime() - 12*36e5), 2);
+    var mset = A.SearchRiseSet(A.Body.Moon, w.obs, -1, mrise ? mrise.date : w.set, 2);
     var when = w.dusk || new Date(w.set.getTime() + 90*60000);
     var planets = visiblePlanets(new Date(when.getTime() + 30*60000), w.obs);
     var full = A.SearchMoonPhase(180, now, 40), newm = A.SearchMoonPhase(0, now, 40);
@@ -426,7 +426,288 @@ function initSkyEvents(){
   list.innerHTML = ev.slice(0, max).map(function(e){
     return '<li class="k-' + e.kind.toLowerCase() + '"><span class="ev-ico">' + (ICONS[e.kind] || '') + '</span><div class="ev-date">' + fmt(e.date, {month:'short', day:'numeric'}) + '<small>' + fmt(e.date, {weekday:'long'}) + (e.kind === 'Meteors' || e.kind === 'Season' ? '' : ', ' + tm(e.date)) + '</small></div>' +
       '<div><div class="ev-title">' + e.title + '</div><div class="ev-desc">' + e.desc + '</div></div><span class="ev-kind">' + e.kind + '</span></li>';
-  }).join('') || '<li><div></div><div>No events found.</div></li>';
+  }).join('') || '<li class="ev-none"><div></div><div>' + (list.dataset.empty || 'No events found.') + '</div></li>';
+}
+
+/* ---------------- observing score (v2.4) ----------------
+   Rates each night hour from 0 to 10 using the Open-Meteo hourly forecast plus
+   Sun and Moon positions calculated here. Shared by the Tonight strip, the Sky
+   Conditions page and This week's sky. */
+var SCORE_DATA = null;
+function scoreWeather(){
+  if(SCORE_DATA) return SCORE_DATA;
+  var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON +
+    '&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation_probability,wind_speed_10m,wind_gusts_10m,temperature_2m,dew_point_2m' +
+    '&timezone=' + encodeURIComponent(TZ) + '&forecast_days=9';
+  SCORE_DATA = fetch(url).then(function(r){ return r.json(); }).then(function(d){
+    var h = d.hourly, off = (d.utc_offset_seconds || 0) * 1000, out = [];
+    for(var i = 0; i < h.time.length; i++){
+      var s = h.time[i];
+      var t = new Date(Date.UTC(+s.slice(0,4), +s.slice(5,7)-1, +s.slice(8,10), +s.slice(11,13), +s.slice(14,16)) - off);
+      out.push({t:t, cloud:h.cloud_cover[i], low:h.cloud_cover_low[i], mid:h.cloud_cover_mid[i], high:h.cloud_cover_high[i],
+        pp:h.precipitation_probability[i] || 0, wind:h.wind_speed_10m[i], gust:h.wind_gusts_10m[i], temp:h.temperature_2m[i], dew:h.dew_point_2m[i]});
+    }
+    return out;
+  });
+  return SCORE_DATA;
+}
+function bodyAlt(body, t, obs){ var A = Astronomy, eq = A.Equator(body, t, obs, true, true); return A.Horizon(t, obs, eq.ra, eq.dec, 'normal').altitude; }
+function rateHour(w, obs){
+  var A = Astronomy, sun = bodyAlt(A.Body.Sun, w.t, obs);
+  var r = {t:w.t, w:w, sun:sun, dark:false, score:null};
+  if(sun > -6) return r;                       // daylight or civil twilight: not rated
+  r.dark = true;
+  var darkF = sun <= -18 ? 1 : sun <= -12 ? 0.85 : 0.6;
+  var eff = Math.max(w.low, w.mid, 0.6 * w.high);
+  var cloudF = Math.pow(1 - Math.min(100, eff) / 100, 1.4);
+  var rainF = w.pp >= 60 ? 0.15 : w.pp >= 35 ? 0.55 : 1;
+  var mAlt = bodyAlt(A.Body.Moon, w.t, obs), illum = A.Illumination(A.Body.Moon, w.t).phase_fraction;
+  var moonPen = mAlt > 0 ? illum * (0.2 + 0.25 * Math.min(1, mAlt / 40)) : 0;
+  var windF = w.wind <= 15 ? 1 : Math.max(0.65, 1 - (w.wind - 15) / 70);
+  if(w.gust > 45) windF = Math.min(windF, 0.75);
+  var spread = w.temp - w.dew, dewF = spread < 1 ? 0.88 : spread < 2.5 ? 0.94 : 1;
+  r.eff = eff; r.moonAlt = mAlt; r.illum = illum; r.spread = spread;
+  r.parts = {cloud:cloudF * rainF, moon:1 - moonPen, dark:darkF, wind:windF, dew:dewF};
+  r.score = 10 * cloudF * rainF * (1 - moonPen) * windF * dewF * darkF;
+  return r;
+}
+function scoreLabel(s){ s = Math.round(s); return s >= 8 ? 'Excellent' : s >= 6 ? 'Good' : s >= 4 ? 'Fair' : s >= 2 ? 'Poor' : 'Stay in'; }
+function scoreTone(s){ s = Math.round(s); return s >= 6 ? 'good' : s >= 4 ? 'fair' : 'poor'; }
+// Group rated hours into nights (sunset to sunrise) and find each night's best window.
+function scoreNights(weather){
+  var A = Astronomy, obs = new A.Observer(LAT, LON, ELEV), now = new Date();
+  var hours = weather.map(function(w){ return rateHour(w, obs); });
+  var nights = [], cur = null;
+  hours.forEach(function(r){
+    if(r.dark){
+      if(!cur){ cur = {hours:[]}; nights.push(cur); }
+      cur.hours.push(r);
+    } else cur = null;
+  });
+  nights = nights.filter(function(n){ return n.hours[n.hours.length-1].t > now && n.hours.length >= 3; });
+  nights.forEach(function(n){
+    var H = n.hours.filter(function(r){ return r.t.getTime() + 36e5 > now; });
+    if(!H.length) H = n.hours;
+    var k = Math.min(3, H.length), best = -1, bi = 0;
+    for(var i = 0; i + k <= H.length; i++){
+      var m = 0; for(var j = i; j < i + k; j++) m += H[j].score; m /= k;
+      if(m > best){ best = m; bi = i; }
+    }
+    var peak = Math.max.apply(null, H.map(function(r){ return r.score; }));
+    var a = bi, b = bi + k - 1, cut = Math.max(peak - 1.5, 4);
+    while(a > 0 && H[a-1].score >= cut) a--;
+    while(b < H.length - 1 && H[b+1].score >= cut) b++;
+    n.score = best; n.rated = H; n.win = best >= 3 ? {from:H[a].t, to:new Date(H[b].t.getTime() + 36e5), hours:H.slice(a, b+1)} : null;
+    // the evening date the night belongs to
+    n.date = new Date(n.hours[0].t.getTime() - 3*36e5);
+    var W = n.win ? n.win.hours : H;
+    var avg = function(f){ return W.reduce(function(s, r){ return s + f(r); }, 0) / W.length; };
+    n.cloud = avg(function(r){ return r.eff; }); n.pp = Math.max.apply(null, W.map(function(r){ return r.w.pp; }));
+    n.wind = avg(function(r){ return r.w.wind; }); n.spread = Math.min.apply(null, W.map(function(r){ return r.spread; }));
+    n.moonUp = W.filter(function(r){ return r.moonAlt > 0; }).length / W.length; n.illum = W[0].illum;
+    n.temp = avg(function(r){ return r.w.temp; });
+  });
+  return nights.slice(0, 7);
+}
+function nightSummary(n){
+  var s = [];
+  var sky = n.pp >= 60 ? 'Rain likely' : n.cloud < 15 ? 'Clear skies' : n.cloud < 40 ? 'Mostly clear' : n.cloud < 70 ? 'Patchy cloud' : 'Cloudy';
+  if(n.win && n.score >= 4) s.push(sky + ', best from ' + tm(n.win.from) + ' to ' + tm(n.win.to) + '.');
+  else s.push(sky + (n.pp >= 60 ? '.' : ' most of the night.'));
+  if(n.score >= 4){
+    if(n.moonUp > 0.5 && n.illum > 0.5) s.push('A bright Moon is up: great for the Moon, planets and double stars, poor for faint galaxies.');
+    else if(n.moonUp < 0.2 || n.illum < 0.2) s.push('No Moon in the way, so faint galaxies and nebulae are at their best.');
+  }
+  if(n.spread < 1.5) s.push('Damp air: bring a dew shield or heater.');
+  if(n.wind > 25) s.push('Breezy, which can shake a telescope.');
+  return s.join(' ');
+}
+function ring(score, size){
+  var r = 44, c = 2 * Math.PI * r, f = Math.max(0, Math.min(10, score)) / 10;
+  return '<svg class="score-ring tone-' + scoreTone(score) + '" viewBox="0 0 100 100" width="' + size + '" height="' + size + '" aria-hidden="true">' +
+    '<circle cx="50" cy="50" r="' + r + '" class="trk"/><circle cx="50" cy="50" r="' + r + '" class="val" stroke-dasharray="' + (c*f).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 50 50)"/>' +
+    '<text x="50" y="45" class="num">' + Math.round(score) + '</text><text x="50" y="71" class="of">of 10</text></svg>';
+}
+function meter(v){ var n = Math.round(v * 5), s = ''; for(var i = 0; i < 5; i++) s += '<i' + (i < n ? ' class="on"' : '') + '></i>'; return '<span class="meter" aria-hidden="true">' + s + '</span>'; }
+function factorRows(n){
+  var W = n.win ? n.win.hours : n.rated, avg = function(k){ return W.reduce(function(s, r){ return s + r.parts[k]; }, 0) / W.length; };
+  var A = Astronomy, w0 = nightWindow(n.hours[0].t);
+  var cloudTxt = Math.round(n.cloud) + '% cloud' + (n.pp >= 35 ? ', ' + n.pp + '% chance of rain' : '');
+  var moonTxt = Math.round(n.illum * 100) + '% lit, ' + (n.moonUp > 0.6 ? 'up most of this window' : n.moonUp > 0 ? 'up for part of it' : 'below the horizon');
+  var darkTxt = w0.dusk ? 'Full darkness ' + tm(w0.dusk) + ' to ' + tm(w0.dawn) : 'Twilight all night';
+  var windTxt = Math.round(n.wind) + ' km/h' + (n.wind > 25 ? ', breezy' : n.wind > 15 ? ', light breeze' : ', calm');
+  var dewTxt = n.spread < 1 ? 'High: air at the dew point' : n.spread < 2.5 ? 'Moderate: use a dew shield' : 'Low';
+  var rows = [['Cloud and rain', avg('cloud'), cloudTxt], ['Moonlight', avg('moon'), moonTxt], ['Darkness', avg('dark'), darkTxt], ['Wind', avg('wind'), windTxt], ['Dew risk', avg('dew'), dewTxt]];
+  return '<dl class="factors">' + rows.map(function(r){ return '<div><dt>' + r[0] + '</dt><dd>' + meter(r[1]) + '<span>' + r[2] + '</span></dd></div>'; }).join('') + '</dl>';
+}
+function outlookHTML(nights, link){
+  var best = nights.reduce(function(b, n){ return !b || n.score > b.score ? n : b; }, null);
+  return nights.map(function(n, i){
+    var isBest = n === best && n.score >= 4;
+    var cloud = n.pp >= 60 ? 'Rain' : Math.round(n.cloud) + '% cloud';
+    return '<div class="ol-night tone-' + scoreTone(n.score) + (isBest ? ' is-best' : '') + '">' +
+      (isBest ? '<span class="ol-best">Best night</span>' : '') +
+      '<div class="ol-day">' + (i === 0 && n.hours[0].t.getTime() - Date.now() < 18*36e5 ? 'Tonight' : fmt(n.date, {weekday:'short'})) + '<small>' + fmt(n.date, {month:'short', day:'numeric'}) + '</small></div>' +
+      '<div class="ol-score"><b>' + Math.round(n.score) + '</b><span>/10</span></div>' +
+      '<div class="ol-label">' + scoreLabel(n.score) + '</div>' +
+      '<div class="ol-meta">' + cloud + '<br>' + moonIcon(Astronomy.MoonPhase(n.hours[0].t)) + Math.round(n.illum*100) + '% Moon</div></div>';
+  }).join('');
+}
+function hoursHTML(all){
+  return '<div class="hbars" role="img" aria-label="Observing score for each hour tonight">' + all.map(function(r){
+    var hh = Number(fmt(r.t, {hour:'numeric', hourCycle:'h23'})) % 24, lab = hh === 0 ? '12a' : hh < 12 ? hh + 'a' : hh === 12 ? '12p' : (hh-12) + 'p';
+    var v = r.score;
+    return '<div class="hb' + (v == null ? ' off' : ' tone-' + scoreTone(v)) + '" title="' + tm(r.t) + (v == null ? ': twilight or daylight' : ': ' + v.toFixed(1) + ' of 10, ' + Math.round(r.eff) + '% cloud') + '">' +
+      '<span class="hb-bar" style="height:' + (v == null ? 4 : Math.max(4, v * 10)) + '%"></span><span class="hb-t">' + lab + '</span></div>';
+  }).join('') + '</div>';
+}
+function initScore(){
+  var card = document.getElementById('score-card'), outlook = document.getElementById('outlook'), pill = document.querySelector('[data-t="score"]');
+  var bestBox = document.getElementById('best-night');
+  if(!card && !outlook && !pill) return;
+  scoreWeather().then(function(weather){
+    var nights = scoreNights(weather); if(!nights.length) throw new Error('no nights');
+    var n = nights[0];
+    if(pill){
+      pill.innerHTML = '<span class="tn-score-ring tone-' + scoreTone(n.score) + '">' + Math.round(n.score) + '</span><span><b>Observing score ' + Math.round(n.score) + '/10, ' + scoreLabel(n.score).toLowerCase() + '</b>' + (n.win && n.score >= 4 ? 'Best ' + tm(n.win.from) + ' to ' + tm(n.win.to) : 'See the hourly forecast') + '</span>';
+      if(document.getElementById('score')) pill.setAttribute('href', '#score');
+      pill.hidden = false;
+    }
+    if(card){
+      card.innerHTML = '<div class="sc-top">' + ring(n.score, 132) + '<div><span class="t-label">' + (n.hours[0].t.getTime() - Date.now() < 18*36e5 ? 'Tonight' : fmt(n.date, {weekday:'long'}) + ' night') + ', ' + fmt(n.date, {month:'short', day:'numeric'}) + '</span>' +
+        '<div class="sc-label tone-' + scoreTone(n.score) + '">' + scoreLabel(n.score) + '</div>' +
+        '<div class="sc-win">' + (n.win && n.score >= 4 ? 'Best window ' + tm(n.win.from) + ' to ' + tm(n.win.to) : 'No good window tonight') + '</div></div></div>' +
+        '<p class="sc-sum">' + nightSummary(n) + '</p>' + factorRows(n);
+      // all hours from 5 PM to 8 AM around tonight, rated or not
+      var A = Astronomy, obs = new A.Observer(LAT, LON, ELEV);
+      var t0 = n.hours[0].t.getTime() - 2*36e5, t1 = n.hours[n.hours.length-1].t.getTime() + 2*36e5;
+      var all = weather.filter(function(w){ return w.t.getTime() >= t0 && w.t.getTime() <= t1 && w.t.getTime() + 36e5 > Date.now(); }).map(function(w){ return rateHour(w, obs); });
+      document.getElementById('score-hours').innerHTML = hoursHTML(all);
+    }
+    if(outlook) outlook.innerHTML = outlookHTML(nights);
+    if(bestBox){
+      var best = nights.reduce(function(b, x){ return !b || x.score > b.score ? x : b; }, null);
+      var range = document.getElementById('week-range');
+      if(range) range.textContent = 'The next seven nights, ' + fmt(nights[0].date, {month:'short', day:'numeric'}) + ' to ' + fmt(nights[nights.length-1].date, {month:'short', day:'numeric'});
+      bestBox.innerHTML = best.score >= 4 ?
+        ring(best.score, 112) + '<div><div class="bn-day">' + fmt(best.date, {weekday:'long', month:'long', day:'numeric'}) + '</div><div class="sc-label tone-' + scoreTone(best.score) + '">' + scoreLabel(best.score) + '</div><p>' + nightSummary(best) + '</p></div>' :
+        ring(best.score, 112) + '<div><div class="bn-day">A cloudy week ahead</div><p>No night this week scores above ' + Math.round(best.score) + ' out of 10 yet. Coastal forecasts change quickly, so check back in a day or two. ' + fmt(best.date, {weekday:'long'}) + ' looks least bad.</p></div>';
+    }
+  }).catch(function(e){
+    if(window.console) console.warn(e);
+    if(card) card.innerHTML = '<p class="t-small">The observing score could not be calculated right now. Try again in a few minutes.</p>';
+    if(bestBox) bestBox.innerHTML = '<p class="t-small">The forecast could not be loaded right now. The Moon, planets and targets below are still accurate.</p>';
+  });
+}
+
+/* ---------------- this week's sky (v2.4) ---------------- */
+function isoWeek(d){ var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); var dn = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - dn); var y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y) / 864e5 + 1) / 7) + t.getUTCFullYear() * 100; }
+function fists(alt){ var f = Math.round(alt / 10); return f <= 1 ? 'about 1 fist' : 'about ' + f + ' fists'; }
+var DIRS16 = ['north','north-northeast','northeast','east-northeast','east','east-southeast','southeast','south-southeast','south','south-southwest','southwest','west-southwest','west','west-northwest','northwest','north-northwest'];
+function dirWord(az){ return DIRS16[Math.round(az / 22.5) % 16]; }
+function where(alt, az){ return (alt > 70 ? 'Almost overhead' : alt > 50 ? 'High in the ' + dirWord(az) : alt > 25 ? 'In the ' + dirWord(az) : 'Low in the ' + dirWord(az)) + ', ' + Math.round(alt) + '° up (' + fists(alt) + ')'; }
+var KIT = {eyes:'Eyes', binoculars:'Binoculars', scope:'Small telescope', smart:'Smart telescope'};
+function initWeek(){
+  var dataEl = document.getElementById('week-data'); if(!dataEl) return;
+  var D = JSON.parse(dataEl.textContent), A = Astronomy, obs = new A.Observer(LAT, LON, ELEV), now = new Date();
+  var R = (document.querySelector('link[href*="site.css"]').getAttribute('href').match(/^(\.\.\/)*/) || [''])[0];
+  var wk = isoWeek(now);
+  // ---- the Moon, night by night
+  var nightsW = [], t = now;
+  for(var i = 0; i < 7; i++){
+    var w = nightWindow(new Date(t.getTime()));
+    var ph = A.MoonPhase(w.set), il = A.Illumination(A.Body.Moon, w.set).phase_fraction;
+    var mr = A.SearchRiseSet(A.Body.Moon, obs, +1, new Date(w.set.getTime() - 12*36e5), 2), ms = A.SearchRiseSet(A.Body.Moon, obs, -1, mr ? mr.date : w.set, 2);
+    var free = 0;
+    if(w.dusk && w.dawn){ for(var s = w.dusk.getTime(); s < w.dawn.getTime(); s += 15*60000){ if(bodyAlt(A.Body.Moon, new Date(s), obs) < 0) free += 0.25; } }
+    nightsW.push({w:w, ph:ph, il:il, mr:mr && mr.date, ms:ms && ms.date, free:free});
+    t = new Date((w.rise || new Date(w.set.getTime() + 15*36e5)).getTime() + 36e5);
+  }
+  var mw = document.getElementById('moon-week');
+  if(mw){
+    var maxFree = Math.max.apply(null, nightsW.map(function(n){ return n.free; }));
+    mw.innerHTML = nightsW.map(function(n, i){
+      return '<div class="mw-night' + (n.free >= maxFree - 0.25 && n.free >= 3 ? ' is-dark' : '') + '"><div class="mw-day">' + (i === 0 ? 'Tonight' : fmt(n.w.set, {weekday:'short'})) + '<small>' + fmt(n.w.set, {month:'short', day:'numeric'}) + '</small></div>' +
+        '<div class="mw-ico">' + moonIcon(n.ph) + '</div><div class="mw-pct">' + Math.round(n.il*100) + '%</div>' +
+        '<div class="mw-rs">Rises ' + tm(n.mr) + '<br>Sets ' + tm(n.ms) + '</div>' +
+        '<div class="mw-free"><b>' + (n.free % 1 ? n.free.toFixed(1).replace('.0','') : n.free) + ' h</b> Moon-free darkness</div></div>';
+    }).join('');
+    var fe = nightsW[0].il, trend = nightsW[6].il > fe ? 'growing' : 'shrinking';
+    var ms = document.getElementById('moon-summary');
+    if(ms) ms.textContent = 'The Moon is ' + moonName(nightsW[0].ph).toLowerCase() + ' and ' + trend + ' this week, from ' + Math.round(fe*100) + '% to ' + Math.round(nightsW[6].il*100) + '% lit. ' +
+      (maxFree >= 3 ? 'The longest Moon-free darkness is on ' + fmt(nightsW.filter(function(n){ return n.free === maxFree; })[0].w.set, {weekday:'long'}) + ', with ' + maxFree + ' hours.' : 'Moonlight fills most of the dark hours this week, so it is a good week for the Moon, planets and bright clusters.');
+  }
+  // ---- planets
+  var pw = document.getElementById('planet-week');
+  if(pw){
+    var n0 = nightsW[0].w, ev = new Date((n0.dusk || n0.set).getTime() + 30*60000), mo = n0.dawn ? new Date(n0.dawn.getTime() - 60*60000) : new Date(n0.rise.getTime() - 2*36e5);
+    var cards = [];
+    ['Venus','Jupiter','Saturn','Mars','Mercury'].forEach(function(p){
+      var B = A.Body[p];
+      var best = null;
+      [[ev, 1, 'Evening sky'], [mo, -1, 'Morning sky']].forEach(function(o){
+        var top = null;
+        for(var k = 0; k <= 4; k++){
+          var tt = new Date(o[0].getTime() + o[1] * k * 36e5);
+          var eq = A.Equator(B, tt, obs, true, true), hz = A.Horizon(tt, obs, eq.ra, eq.dec, 'normal');
+          if(bodyAlt(A.Body.Sun, tt, obs) > -6) continue;
+          if(!top || hz.altitude > top.alt) top = {alt:hz.altitude, az:hz.azimuth, t:tt, when:o[2], ra:eq.ra, dec:eq.dec};
+        }
+        if(top && top.alt > 10 && (!best || top.alt > best.alt)) best = top;
+      });
+      if(!best) return;
+      var mag = A.Illumination(B, best.t).mag, con = A.Constellation(best.ra, best.dec).name;
+      var bright = mag < -1.5 ? 'Brighter than any star' : mag < 0.5 ? 'As bright as the brightest stars' : 'Easy to see';
+      cards.push('<article class="planet-card"><div class="pc-head"><h3>' + p + '</h3><span class="pc-when">' + best.when + '</span></div>' +
+        '<p class="pc-where">' + where(best.alt, best.az) + ' at ' + tm(best.t) + '.</p>' +
+        '<dl><div><dt>Brightness</dt><dd>' + bright + ' (magnitude ' + mag.toFixed(1) + ')</dd></div><div><dt>In</dt><dd>' + con + '</dd></div></dl>' +
+        '<p class="pc-note">' + D.planets[p] + '</p></article>');
+    });
+    pw.innerHTML = cards.join('') || '<p>No bright planets are well placed this week. Uranus and Neptune need a telescope and a star chart.</p>';
+  }
+  // ---- targets
+  var tbox = document.getElementById('targets');
+  if(tbox){
+    var n1 = nightsW[0], tref = new Date(Math.max(now.getTime(), ((n1.w.dusk || n1.w.set).getTime() + 45*60000)));
+    if(tref > (n1.w.dawn || n1.w.rise)) tref = new Date((n1.w.dusk || n1.w.set).getTime() + 45*60000);
+    tref = new Date(Math.ceil(tref.getTime() / 18e5) * 18e5);
+    var latest = new Date(Math.min((n1.w.dawn || n1.w.rise).getTime(), tref.getTime() + 3*36e5));
+    var moonBright = n1.il > 0.55 && bodyAlt(A.Body.Moon, tref, obs) > 0;
+    var hash = function(s){ var h = wk; for(var c = 0; c < s.length; c++) h = (h * 31 + s.charCodeAt(c)) % 9973; return h % 17; };
+    var cand = D.targets.map(function(o){
+      var hz = A.Horizon(tref, obs, o.ra, o.dec, 'normal'), top = {alt:-90};
+      for(var s2 = tref.getTime(); s2 <= latest.getTime(); s2 += 30*60000){ var h2 = A.Horizon(new Date(s2), obs, o.ra, o.dec, 'normal'); if(h2.altitude > top.alt) top = {alt:h2.altitude, az:h2.azimuth, t:new Date(s2)}; }
+      var faint = o.type === 'Galaxy' || (o.type === 'Nebula' && o.kit.indexOf('smart') < 0);
+      var sc = Math.min(top.alt, 55) + hash(o.id) * 1.5 - (moonBright && faint ? 25 : 0) + (o.photo ? 5 : 0);
+      return {o:o, now:hz, top:top, sc:sc, faint:faint};
+    }).filter(function(c){ return c.top.alt >= 30; }).sort(function(a, b){ return b.sc - a.sc; });
+    var pick = [], types = {}, need = ['eyes','binoculars','scope','smart'];
+    need.forEach(function(k){ var c = cand.filter(function(c){ return c.o.kit.indexOf(k) >= 0 && pick.indexOf(c) < 0; })[0]; if(c){ pick.push(c); types[c.o.type] = (types[c.o.type] || 0) + 1; } });
+    cand.forEach(function(c){ if(pick.length < 6 && pick.indexOf(c) < 0 && (types[c.o.type] || 0) < 2){ pick.push(c); types[c.o.type] = (types[c.o.type] || 0) + 1; } });
+    pick.sort(function(a, b){ return b.top.alt - a.top.alt; });
+    var lede = document.getElementById('targets-lede');
+    if(lede) lede.textContent = 'Six highlights well placed this week, chosen for every kind of gear' + (moonBright ? '. The Moon is bright, so these lean towards bright clusters and stars.' : '.');
+    tbox.innerHTML = pick.map(function(c){
+      var o = c.o, img = o.photo ? '<img src="' + R + o.photo.src + '" alt="' + o.name + ', photographed by ' + o.photo.by + '" loading="lazy">' : '<div class="tg-ph"><span>' + o.id + '</span><small>' + o.type + '</small></div>';
+      return '<article class="target" data-kit="' + o.kit.join(' ') + '"><div class="tg-img">' + img + '</div><div class="tg-body">' +
+        '<div class="tg-type">' + o.type + (o.id !== o.name ? ', ' + o.id : '') + '</div><h3>' + o.name + '</h3>' +
+        '<ul class="tg-kit">' + o.kit.map(function(k){ return '<li>' + KIT[k] + '</li>'; }).join('') + '</ul>' +
+        '<p class="tg-where"><b>' + where(c.top.alt, c.top.az) + '</b> at ' + tm(c.top.t) + '.</p>' +
+        '<p class="tg-blurb">' + o.blurb + (moonBright && c.faint ? ' Best once the Moon has set.' : '') + '</p>' +
+        (o.photo ? '<p class="tg-credit">Photo: ' + o.photo.by + ', club member. <a href="' + R + 'gallery.html">Gallery</a></p>' : '') + '</div></article>';
+    }).join('');
+    var btns = $$('.kit-filter button');
+    btns.forEach(function(b){ b.addEventListener('click', function(){
+      btns.forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      var k = b.dataset.kit, shown = 0;
+      $$('.target', tbox).forEach(function(el){ var on = k === 'all' || el.dataset.kit.split(' ').indexOf(k) >= 0; el.hidden = !on; if(on) shown++; });
+      var e = $('.tg-empty', tbox); if(e) e.remove();
+      if(!shown) tbox.insertAdjacentHTML('beforeend', '<p class="tg-empty">None of this week’s picks suit that gear, but check the full list next week.</p>');
+    }); });
+  }
+  // ---- tip of the week
+  var tip = document.getElementById('tip');
+  if(tip){ var tp = D.tips[wk % D.tips.length]; tip.querySelector('h2').textContent = tp[0]; tip.querySelector('p').textContent = tp[1]; }
 }
 
 /* ---------------- gallery ---------------- */
