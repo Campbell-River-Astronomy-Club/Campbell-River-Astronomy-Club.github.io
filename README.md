@@ -37,6 +37,7 @@ Forms post to a Google Apps Script web app in the club's Google account (set `FO
 
 ## Version history
 
+- 2.6 (December 12, 2026): nine photos by Cal Dawson (North America, Orion, Pleiades, Jupiter, Horsehead, Elephant’s Trunk, Eastern Veil, Crescent, Andromeda), replacing his three older, smaller copies; weekly targets with more than one club photo now rotate between them each week.
 - 2.5 (December 12, 2026): six new photos by Linden Schulz (Heart and Soul mosaic, Crescent Nebula, Pleiades, Triangulum Galaxy, Leo Triplet, first quarter Moon); This week’s sky now shows club photos for these targets and adds the Crescent Nebula.
 - 2.4 (December 12, 2026): observing score out of 10 with hourly bars, factor breakdown and a seven-night outlook; new This week’s sky page with the best night, the Moon, planets, six targets filtered by gear, events and a weekly tip; score shown on the Tonight strip; Moon rise and set times now match the current night.
 - 2.3 (December 12, 2026): smoother live sky on the Tonight strip, redrawn on a canvas in the style of a phone weather app, with soft cloud banks, falling rain streaks, drifting snow and twinkling stars; pauses when off screen.

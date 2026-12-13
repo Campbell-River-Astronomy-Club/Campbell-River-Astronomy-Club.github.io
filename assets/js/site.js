@@ -678,7 +678,7 @@ function initWeek(){
       var hz = A.Horizon(tref, obs, o.ra, o.dec, 'normal'), top = {alt:-90};
       for(var s2 = tref.getTime(); s2 <= latest.getTime(); s2 += 30*60000){ var h2 = A.Horizon(new Date(s2), obs, o.ra, o.dec, 'normal'); if(h2.altitude > top.alt) top = {alt:h2.altitude, az:h2.azimuth, t:new Date(s2)}; }
       var faint = o.type === 'Galaxy' || (o.type === 'Nebula' && o.kit.indexOf('smart') < 0);
-      var sc = Math.min(top.alt, 55) + hash(o.id) * 1.5 - (moonBright && faint ? 25 : 0) + (o.photo ? 5 : 0);
+      var sc = Math.min(top.alt, 55) + hash(o.id) * 1.5 - (moonBright && faint ? 25 : 0) + (o.photos && o.photos.length ? 5 : 0);
       return {o:o, now:hz, top:top, sc:sc, faint:faint};
     }).filter(function(c){ return c.top.alt >= 30; }).sort(function(a, b){ return b.sc - a.sc; });
     var pick = [], types = {}, need = ['eyes','binoculars','scope','smart'];
@@ -688,7 +688,7 @@ function initWeek(){
     var lede = document.getElementById('targets-lede');
     if(lede) lede.textContent = 'Six highlights well placed this week, chosen for every kind of gear' + (moonBright ? '. The Moon is bright, so these lean towards bright clusters and stars.' : '.');
     tbox.innerHTML = pick.map(function(c){
-      var o = c.o, img = o.photo ? '<img src="' + R + o.photo.src + '" alt="' + o.name + ', photographed by ' + o.photo.by + '" loading="lazy">' : '<div class="tg-ph"><span>' + o.id + '</span><small>' + o.type + '</small></div>';
+      var o = c.o; o.photo = o.photos && o.photos.length ? o.photos[wk % o.photos.length] : null; var img = o.photo ? '<img src="' + R + o.photo.src + '" alt="' + o.name + ', photographed by ' + o.photo.by + '" loading="lazy">' : '<div class="tg-ph"><span>' + o.id + '</span><small>' + o.type + '</small></div>';
       return '<article class="target" data-kit="' + o.kit.join(' ') + '"><div class="tg-img">' + img + '</div><div class="tg-body">' +
         '<div class="tg-type">' + o.type + (o.id !== o.name ? ', ' + o.id : '') + '</div><h3>' + o.name + '</h3>' +
         '<ul class="tg-kit">' + o.kit.map(function(k){ return '<li>' + KIT[k] + '</li>'; }).join('') + '</ul>' +
