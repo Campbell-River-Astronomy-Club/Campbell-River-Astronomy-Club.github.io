@@ -85,6 +85,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
   initEmbeds(); initForms(); initGallery(); initAccount(); sendQueued();
   if(window.Astronomy){ initTonight(); initSkyEvents(); initScore(); initWeek(); }
+  initNightForecast(); initAlerts();
   initLive();
 });
 
@@ -210,6 +211,8 @@ function initForms(){
 
 /* ---------------- time helpers (Campbell River) ---------------- */
 var TZ = 'America/Vancouver';
+// Forecasts use Environment Canada's models (HRDPS, then GEM) through Open-Meteo.
+var MODELS = '&models=gem_seamless';
 var LAT = 50.02, LON = -125.25, ELEV = 20;
 function fmt(d, opt){ return d.toLocaleString('en-CA', Object.assign({timeZone:TZ}, opt)); }
 function tm(d){ return d ? fmt(d, {hour:'numeric', minute:'2-digit'}).replace('a.m.','AM').replace('p.m.','PM') : 'none'; }
@@ -502,18 +505,26 @@ function initSkyEvents(){
    Sun and Moon positions calculated here. Shared by the Tonight strip, the Sky
    Conditions page and This week's sky. */
 var SCORE_DATA = null;
+// Rain chance: Environment Canada's model may not supply a probability every hour,
+// so fall back to the forecast amount of precipitation.
+function rainChance(h, i){
+  var p = h.precipitation_probability ? h.precipitation_probability[i] : null;
+  if(p != null) return p;
+  var mm = h.precipitation ? h.precipitation[i] || 0 : 0;
+  return mm >= 1 ? 80 : mm >= 0.3 ? 60 : mm >= 0.1 ? 35 : 0;
+}
 function scoreWeather(){
   if(SCORE_DATA) return SCORE_DATA;
   var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON +
-    '&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation_probability,wind_speed_10m,wind_gusts_10m,temperature_2m,dew_point_2m' +
-    '&timezone=' + encodeURIComponent(TZ) + '&forecast_days=9';
+    '&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m,temperature_2m,dew_point_2m' +
+    '&timezone=' + encodeURIComponent(TZ) + '&forecast_days=9' + MODELS;
   SCORE_DATA = fetch(url).then(function(r){ return r.json(); }).then(function(d){
     var h = d.hourly, off = (d.utc_offset_seconds || 0) * 1000, out = [];
     for(var i = 0; i < h.time.length; i++){
       var s = h.time[i];
       var t = new Date(Date.UTC(+s.slice(0,4), +s.slice(5,7)-1, +s.slice(8,10), +s.slice(11,13), +s.slice(14,16)) - off);
       out.push({t:t, cloud:h.cloud_cover[i], low:h.cloud_cover_low[i], mid:h.cloud_cover_mid[i], high:h.cloud_cover_high[i],
-        pp:h.precipitation_probability[i] || 0, wind:h.wind_speed_10m[i], gust:h.wind_gusts_10m[i], temp:h.temperature_2m[i], dew:h.dew_point_2m[i]});
+        pp:rainChance(h, i), wind:h.wind_speed_10m[i], gust:h.wind_gusts_10m[i], temp:h.temperature_2m[i], dew:h.dew_point_2m[i]});
     }
     return out;
   });
@@ -869,6 +880,129 @@ function initAccount(){
   } else load();
 }
 
+
+/* ---------------- Environment Canada weather alerts (v2.10) ----------------
+   Shows any active alert for Campbell River as a bar under the header on every
+   page, using ECCC's colour-coded alerts. Wording is shown exactly as issued. */
+var ECCC_PAGE = 'https://weather.gc.ca/en/forecast/hourly/index.html?coords=50.02%2C-125.25';
+function initAlerts(){
+  var KEY = 'crac-alerts', cached = null;
+  try{ cached = JSON.parse(sessionStorage.getItem(KEY) || 'null'); }catch(e){}
+  var show = function(list){
+    var old = document.getElementById('wx-alerts'); if(old) old.remove();
+    if(!list || !list.length) return;
+    var html = '<div id="wx-alerts" role="region" aria-label="Weather alerts">' + list.map(function(a){
+      return '<div class="wx-alert wx-' + a.colour + '"><div class="c-wrap"><span class="wx-dot" aria-hidden="true"></span>' +
+        '<p><b>' + esc(a.name) + '</b><span>' + esc(a.area) + (a.until ? '. In effect until ' + esc(a.until) : '') + '.</span></p>' +
+        '<a href="' + ECCC_PAGE + '" rel="noopener">Details from Environment Canada</a></div></div>';
+    }).join('') + '</div>';
+    var hdr = document.querySelector('.c-header');
+    if(hdr) hdr.insertAdjacentHTML('afterend', html);
+  };
+  if(cached && Date.now() - cached.at < 10*60000) return show(cached.list);
+  var url = 'https://api.weather.gc.ca/collections/weather-alerts/items?f=json&lang=en&limit=100&bbox=-125.32,49.97,-125.18,50.08';
+  fetch(url).then(function(r){ return r.json(); }).then(function(d){
+    var now = Date.now(), seen = {}, list = [];
+    (d.features || []).forEach(function(f){
+      var p = f.properties || {};
+      var status = String(p.status_en || '').toLowerCase();
+      if(/ended|cancel/.test(status)) return;
+      var exp = Date.parse(p.event_end_datetime || p.expiration_datetime || '');
+      if(exp && exp < now) return;
+      var name = p.alert_name_en || p.alert_short_name_en || 'Weather alert';
+      var colour = String(p.risk_colour_en || '').toLowerCase();
+      colour = /red/.test(colour) ? 'red' : /orange/.test(colour) ? 'orange' : /yellow/.test(colour) ? 'yellow' : 'grey';
+      var key = name + '|' + colour; if(seen[key]) return; seen[key] = 1;
+      var until = exp ? fmt(new Date(exp), {weekday:'short'}) + ' ' + tm(new Date(exp)) : '';
+      list.push({name: name.charAt(0).toUpperCase() + name.slice(1), area: p.feature_name_en || 'Campbell River area', colour: colour, until: until});
+    });
+    var rank = {red:0, orange:1, yellow:2, grey:3}; list.sort(function(a, b){ return rank[a.colour] - rank[b.colour]; });
+    try{ sessionStorage.setItem(KEY, JSON.stringify({at: Date.now(), list: list})); }catch(e){}
+    show(list);
+  }).catch(function(e){ if(window.console) console.warn('Weather alerts unavailable', e); });
+}
+
+/* ---------------- night forecast charts (v2.10) ----------------
+   48 hours of Environment Canada model data, drawn as small synchronized charts
+   with night shading and a shared hover read-out. */
+function initNightForecast(){
+  var box = document.getElementById('night-fc'); if(!box) return;
+  var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON +
+    '&hourly=cloud_cover_low,cloud_cover_mid,cloud_cover_high,temperature_2m,dew_point_2m,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,precipitation_probability,precipitation' +
+    '&timezone=' + encodeURIComponent(TZ) + '&forecast_hours=48&past_hours=0' + MODELS;
+  fetch(url).then(function(r){ return r.json(); }).then(function(d){
+    var h = d.hourly, off = (d.utc_offset_seconds || 0) * 1000, A = window.Astronomy, obs = A ? new A.Observer(LAT, LON, ELEV) : null;
+    var rows = h.time.map(function(s, i){
+      var t = new Date(Date.UTC(+s.slice(0,4), +s.slice(5,7)-1, +s.slice(8,10), +s.slice(11,13)) - off);
+      return {t:t, low:h.cloud_cover_low[i], mid:h.cloud_cover_mid[i], high:h.cloud_cover_high[i], temp:h.temperature_2m[i], dew:h.dew_point_2m[i],
+        rh:h.relative_humidity_2m[i], wind:h.wind_speed_10m[i], gust:h.wind_gusts_10m[i], rain:rainChance(h, i), mm:h.precipitation ? h.precipitation[i] : null,
+        night: obs ? bodyAlt(A.Body.Sun, t, obs) < -6 : false};
+    }).filter(function(r){ return r.t.getTime() > Date.now() - 36e5; }).slice(0, 48);
+    if(!rows.length) throw new Error('no data');
+    var charts = [
+      {id:'cloud', title:'Cloud by height', unit:'%', min:0, max:100, note:'Low cloud blocks everything. Thin high cloud only dims faint objects.',
+        series:[['low','Low','#0a7489'],['mid','Middle','#6f8fd8'],['high','High','#a9b4c0']]},
+      {id:'dew', title:'Temperature and dew point', unit:'°C', note:'When the two lines meet, dew forms on telescopes. Shaded hours carry a high dew risk.',
+        series:[['temp','Temperature','#e0802b'],['dew','Dew point','#0a7489']], dew:true},
+      {id:'wind', title:'Wind and gusts', unit:' km/h', min:0, note:'Above about 25 km/h, telescopes shake and long exposures blur.',
+        series:[['wind','Wind','#0a7489'],['gust','Gusts','#a9b4c0']]},
+      {id:'rain', title:'Chance of rain', unit:'%', min:0, max:100, bars:'rain', note:'From Environment Canada’s forecast models.',
+        series:[['rain','Chance of rain','#4f7fd1']]},
+      {id:'rh', title:'Humidity', unit:'%', min:0, max:100, note:'High humidity softens the view and speeds up dew.',
+        series:[['rh','Humidity','#7a6bd1']]}
+    ];
+    box.innerHTML = charts.map(function(c){
+      return '<figure class="nf-chart" data-id="' + c.id + '"><figcaption><b>' + c.title + '</b><span class="nf-legend">' +
+        c.series.map(function(s){ return '<i style="--k:' + s[2] + '"></i>' + s[1]; }).join('') + '</span></figcaption>' +
+        '<div class="nf-plot" role="img" aria-label="' + c.title + ' for the next 48 hours"></div><p class="nf-note">' + c.note + '</p></figure>';
+    }).join('') +
+      '<details class="nf-table"><summary>Show the numbers as a table</summary><div class="tbl-wrap"><table><thead><tr><th scope="col">Time</th><th scope="col">Low / mid / high cloud</th><th scope="col">Temp</th><th scope="col">Dew point</th><th scope="col">Wind (gusts)</th><th scope="col">Rain</th><th scope="col">Humidity</th></tr></thead><tbody>' +
+      rows.map(function(r){ return '<tr' + (r.night ? ' class="is-night"' : '') + '><td>' + fmt(r.t, {weekday:'short', hour:'numeric'}) + '</td><td>' + r.low + ' / ' + r.mid + ' / ' + r.high + '%</td><td>' + Math.round(r.temp) + '°</td><td>' + Math.round(r.dew) + '°</td><td>' + Math.round(r.wind) + ' (' + Math.round(r.gust) + ') km/h</td><td>' + r.rain + '%</td><td>' + r.rh + '%</td></tr>'; }).join('') +
+      '</tbody></table></div></details>';
+    var draw = function(){
+      $$('.nf-chart', box).forEach(function(fig){
+        var c = charts.filter(function(x){ return x.id === fig.dataset.id; })[0], plot = fig.querySelector('.nf-plot');
+        var W = plot.clientWidth || 600, H = W < 560 ? 150 : 170, L = 34, R = 8, T = 10, B = 24, n = rows.length;
+        var vals = []; c.series.forEach(function(s){ rows.forEach(function(r){ vals.push(r[s[0]]); }); });
+        var lo = c.min != null ? c.min : Math.floor(Math.min.apply(null, vals) - 1), hi = c.max != null ? c.max : Math.ceil(Math.max.apply(null, vals) + 1);
+        if(hi - lo < 4){ hi += 2; lo -= 2; }
+        var X = function(i){ return L + (W - L - R) * (i + .5) / n; }, Y = function(v){ return T + (H - T - B) * (1 - (v - lo) / (hi - lo)); };
+        var bw = (W - L - R) / n, svg = '';
+        // night shading
+        var runs = function(test, cls){ var s = -1; for(var i = 0; i <= n; i++){ var on = i < n && test(rows[i]); if(on && s < 0) s = i; if(!on && s >= 0){ svg += '<rect x="' + (L + bw*s).toFixed(1) + '" y="' + T + '" width="' + (bw*(i-s)).toFixed(1) + '" height="' + (H-T-B) + '" class="' + cls + '"/>'; s = -1; } } };
+        runs(function(r){ return r.night; }, 'nf-night');
+        if(c.dew) runs(function(r){ return r.temp - r.dew < 2; }, 'nf-dew');
+        // grid and y labels
+        [0, .5, 1].forEach(function(f){ var v = lo + (hi - lo) * f, y = Y(v); svg += '<line x1="' + L + '" x2="' + (W-R) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" class="nf-grid"/><text x="' + (L-6) + '" y="' + (y+4).toFixed(1) + '" class="nf-y">' + Math.round(v) + '</text>'; });
+        // x labels every 6 hours
+        rows.forEach(function(r, i){ var hh = Number(fmt(r.t, {hour:'numeric', hourCycle:'h23'})) % 24; if(hh % 6 === 0) svg += '<text x="' + X(i).toFixed(1) + '" y="' + (H-6) + '" class="nf-x">' + (hh === 0 ? fmt(r.t, {weekday:'short'}) : hh === 12 ? '12p' : hh < 12 ? hh + 'a' : (hh-12) + 'p') + '</text>'; });
+        if(c.bars){ rows.forEach(function(r, i){ var v = r[c.bars], y = Y(v); svg += '<rect x="' + (X(i) - bw*.32).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + (bw*.64).toFixed(1) + '" height="' + Math.max(0, Y(lo) - y).toFixed(1) + '" rx="2" fill="' + c.series[0][2] + '"/>'; }); }
+        else c.series.forEach(function(s){
+          var pts = rows.map(function(r, i){ return X(i).toFixed(1) + ',' + Y(r[s[0]]).toFixed(1); }).join(' ');
+          svg += '<polyline points="' + pts + '" fill="none" stroke="' + s[2] + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+        });
+        svg += '<line class="nf-cross" x1="0" x2="0" y1="' + T + '" y2="' + (H-B) + '" visibility="hidden"/>';
+        plot.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '">' + svg + '</svg><div class="nf-tip" hidden></div>';
+        var tip = plot.querySelector('.nf-tip');
+        var move = function(e){
+          var rect = plot.getBoundingClientRect(), x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left, i = Math.max(0, Math.min(n-1, Math.floor((x / rect.width * W - L) / bw)));
+          $$('.nf-plot', box).forEach(function(p){
+            var cr = p.querySelector('.nf-cross'), pw = p.clientWidth || W; if(!cr) return;
+            var px = L + (pw - L - R) * (i + .5) / n; cr.setAttribute('x1', px); cr.setAttribute('x2', px); cr.setAttribute('visibility', 'visible');
+          });
+          var r = rows[i];
+          tip.innerHTML = '<b>' + fmt(r.t, {weekday:'short', hour:'numeric'}) + '</b>' + c.series.map(function(s){ return '<span><i style="--k:' + s[2] + '"></i>' + s[1] + ' ' + Math.round(r[s[0]]) + c.unit + '</span>'; }).join('');
+          tip.hidden = false; tip.style.left = Math.min(rect.width - 150, Math.max(0, x - 70)) + 'px';
+        };
+        var leave = function(){ tip.hidden = true; $$('.nf-cross', box).forEach(function(cr){ cr.setAttribute('visibility', 'hidden'); }); };
+        plot.addEventListener('mousemove', move); plot.addEventListener('touchmove', move, {passive:true}); plot.addEventListener('mouseleave', leave); plot.addEventListener('touchend', leave);
+      });
+    };
+    draw();
+    var rt; window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(draw, 200); });
+  }).catch(function(e){ if(window.console) console.warn(e); box.innerHTML = '<p class="t-small">The forecast could not be loaded right now. Try again in a few minutes.</p>'; });
+}
+
 /* ---------------- gallery ---------------- */
 function initGallery(){
   var g = document.getElementById('gallery');
@@ -946,7 +1080,7 @@ function initLive(){
   // observing forecast (Open-Meteo)
   var fc = document.getElementById('forecast');
   if(fc){
-    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON + '&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation_probability&timezone=' + encodeURIComponent(TZ) + '&forecast_days=4';
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON + '&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation_probability&timezone=' + encodeURIComponent(TZ) + '&forecast_days=4' + MODELS;
     fetch(url).then(function(r){ return r.json(); }).then(function(d){
       var h = d.hourly, rows = [];
       for(var i=0;i<h.time.length;i++){

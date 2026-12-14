@@ -39,6 +39,7 @@ Forms post to a Google Apps Script web app in the club's Google account (set `FO
 
 ## Version history
 
+- 2.10 (December 14, 2026): Environment Canada colour-coded weather alerts for Campbell River shown under the header on every page; forecasts now use Environment Canada’s HRDPS and GEM models; new Night forecast on Sky Conditions with 48-hour charts for cloud by height, temperature and dew point, wind, rain and humidity.
 - 2.9 (December 12, 2026): the account page no longer shows a newsletter switch (the newsletter is sent from the club list; reply “unsubscribe” to stop it).
 - 2.8 (December 12, 2026): member sign-in button in the header and a member feature on the home page; This week’s sky linked from the Tonight strip; Newsletter No. 4 updated with member accounts and alerts, This week’s sky, a Cal Dawson photo spotlight, the Facebook group, plans for 2027 and a note about the new email system.
 - 2.7 (December 12, 2026): member accounts with email-link sign-in and email settings (newsletter, This week’s sky, clear-sky and aurora alerts); forms go to the club’s own server, found through `server.json`, and are saved on the device and sent later when the server is off overnight; privacy and storage notices updated.

@@ -585,3 +585,41 @@ html.night{--tone-good:#d0d0d0; --tone-fair:#a8a8a8; --tone-poor:#7a7a7a}
 .mem-perks li{position:relative; padding-left:26px; color:#c2cad4; line-height:1.55}
 .mem-perks li::before{content:""; position:absolute; left:0; top:.55em; width:10px; height:10px; border-radius:50%; background:var(--c-cyan)}
 .mem-perks b{color:#fff}
+
+/* ===== v2.10 Environment Canada alerts and night forecast ===== */
+#wx-alerts{position:relative; z-index:5}
+.wx-alert .c-wrap{display:flex; align-items:center; gap:14px; padding-top:12px; padding-bottom:12px; flex-wrap:wrap}
+.wx-alert p{margin:0; flex:1; min-width:220px; font-size:.95rem; line-height:1.4}
+.wx-alert p b{margin-right:8px}
+.wx-alert a{font-weight:600; font-size:.92rem; white-space:nowrap; color:inherit; text-decoration:underline}
+.wx-dot{width:14px; height:14px; border-radius:50%; flex:none; background:currentColor; box-shadow:0 0 0 3px rgba(0,0,0,.12)}
+.wx-yellow{background:#ffd54a; color:#1d1a0b}
+.wx-orange{background:#f08a24; color:#1d1007}
+.wx-red{background:#c62828; color:#fff}
+.wx-grey{background:#e4e7eb; color:#1d2127}
+.wx-alert + .wx-alert{border-top:1px solid rgba(0,0,0,.12)}
+.nf-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px}
+.nf-chart{margin:0; background:var(--c-paper); border:1px solid var(--c-line); padding:18px 18px 14px}
+.nf-chart figcaption{display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:8px}
+.nf-chart figcaption b{font-size:1rem}
+.nf-legend{font-size:.8rem; color:var(--c-muted); display:flex; gap:12px; flex-wrap:wrap; align-items:center}
+.nf-legend i, .nf-tip i{display:inline-block; width:12px; height:3px; border-radius:2px; background:var(--k); margin-right:5px; vertical-align:middle}
+.nf-plot{position:relative; touch-action:pan-y}
+.nf-plot svg{display:block; overflow:visible}
+.nf-night{fill:rgba(20,30,50,.07)}
+html.dark .nf-night, html.night .nf-night{fill:rgba(255,255,255,.06)}
+.nf-dew{fill:rgba(10,116,137,.13)}
+.nf-grid line.nf-grid, .nf-plot .nf-grid{stroke:var(--c-line); stroke-width:1}
+.nf-plot text{font:500 10px var(--c-mono); fill:var(--c-muted)}
+.nf-plot .nf-y{text-anchor:end} .nf-plot .nf-x{text-anchor:middle}
+.nf-cross{stroke:var(--c-ink); stroke-width:1; stroke-dasharray:3 3; opacity:.5}
+.nf-tip{position:absolute; top:-6px; background:var(--c-ink); color:var(--c-paper); font-size:.8rem; line-height:1.45; padding:8px 10px; border-radius:6px; pointer-events:none; min-width:140px; box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.nf-tip b, .nf-tip span{display:block}
+.nf-note{margin:8px 0 0; font-size:.82rem; color:var(--c-muted)}
+.nf-table{grid-column:1/-1; margin-top:4px}
+.nf-table summary{cursor:pointer; font-weight:600; padding:8px 0}
+.nf-table table{width:100%; border-collapse:collapse; font-size:.85rem; margin-top:8px}
+.nf-table th, .nf-table td{padding:6px 10px; border-bottom:1px solid var(--c-line); text-align:left; white-space:nowrap}
+.nf-table tr.is-night td{background:rgba(20,30,50,.04)}
+.nf-chart[data-id="rh"]{grid-column:1/-1}
+@media (max-width:860px){ .nf-grid{grid-template-columns:1fr} }
