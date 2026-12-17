@@ -1263,11 +1263,12 @@ function initAurora(){
   // Solar wind: try the real-time solar wind feed first, then the older 2-hour and 1-day products.
   var firstGood = function(urls, keys){ var i = 0; var next = function(){ if(i >= urls.length) return Promise.resolve([]); return get(urls[i++]).then(function(d){ var rows = swpcRows(d); var ok = rows.some(function(x){ return keys.some(function(k){ return x[k] != null && !isNaN(parseFloat(x[k])); }); }); return ok ? rows : next(); }); }; return next(); };
   Promise.all([get(U + 'noaa-planetary-k-index.json'), get(U + 'noaa-planetary-k-index-forecast.json'),
-    firstGood([U + 'solar-wind/plasma-2-hour.json', U + 'solar-wind/plasma-1-day.json', J + 'rtsw_wind_1m.json'], ['speed', 'proton_speed']),
-    firstGood([U + 'solar-wind/mag-2-hour.json', U + 'solar-wind/mag-1-day.json', J + 'rtsw_mag_1m.json'], ['bz_gsm'])]).then(function(r){
+    firstGood([J + 'rtsw_wind_1m.json', U + 'solar-wind/plasma-2-hour.json', U + 'solar-wind/plasma-1-day.json'], ['proton_speed', 'speed']),
+    firstGood([J + 'rtsw_mag_1m.json', U + 'solar-wind/mag-2-hour.json', U + 'solar-wind/mag-1-day.json'], ['bz_gsm'])]).then(function(r){
     var kpRows = swpcRows(r[0]), kpNow = null, kpTime = null;
     for(var i = kpRows.length - 1; i >= 0; i--){ var v = parseFloat(kpRows[i].Kp != null ? kpRows[i].Kp : kpRows[i].kp); if(!isNaN(v)){ kpNow = v; kpTime = swpcTime(kpRows[i].time_tag); break; } }
     if(kpNow == null) throw new Error('no kp');
+    if(kpTime){ kpTime = new Date(Math.floor(kpTime.getTime() / 108e5) * 108e5); }
     // forecast: highest Kp in each coming night (6 PM to 6 AM local)
     var fc = swpcRows(r[1]).map(function(x){ return {t: swpcTime(x.time_tag), kp: parseFloat(x.kp != null ? x.kp : x.Kp)}; }).filter(function(x){ return !isNaN(x.kp); });
     var nights = [], now = new Date();
@@ -1285,7 +1286,8 @@ function initAurora(){
     // newest reading: the real-time feed lists newest first, the products list oldest first
     // only the spacecraft NOAA is currently using (the real-time feed also lists the backup)
     pl = pl.filter(function(x){ return x.active === undefined || x.active === true; }); mg = mg.filter(function(x){ return x.active === undefined || x.active === true; });
-    var last = function(rows, ks){ var best = null, bt = 0; rows.forEach(function(x){ ks.forEach(function(k){ var v = parseFloat(x[k]); if(!isNaN(v)){ var t = swpcTime(x.time_tag).getTime(); if(t >= bt){ bt = t; best = v; } } }); }); return best; };
+    var swTime = 0, swSrc = '';
+    var last = function(rows, ks){ var best = null, bt = 0, src = ''; rows.forEach(function(x){ ks.forEach(function(k){ var v = parseFloat(x[k]); if(!isNaN(v)){ var t = swpcTime(x.time_tag).getTime(); if(t >= bt){ bt = t; best = v; src = x.source || ''; } } }); }); if(bt > swTime){ swTime = bt; swSrc = src; } return best; };
     var speed = last(pl, ['proton_speed', 'speed']), dens = last(pl, ['proton_density', 'density']), bz = last(mg, ['bz_gsm']);
     var lvl = kpNow >= 9 ? 'Extreme storm' : kpNow >= 8 ? 'Severe storm' : kpNow >= 7 ? 'Strong storm' : kpNow >= 6 ? 'Moderate storm' : kpNow >= 5 ? 'Minor storm' : kpNow >= 4 ? 'Active' : kpNow >= 3 ? 'Unsettled' : 'Quiet';
     var k = Math.max(kpNow, tonight);
@@ -1308,6 +1310,7 @@ function initAurora(){
         (speed != null ? '<div><span>Solar wind speed</span><b>' + spV[0] + '</b><em class="' + spV[2] + '">' + spV[1] + '</em></div>' : '') +
         (bz != null ? '<div><span>Magnetic direction (Bz)</span><b>' + bzV[0] + '</b><em class="' + bzV[2] + '">' + bzV[1] + '</em></div>' : '') +
         (dens != null ? '<div><span>Solar wind density</span><b>' + dnV[0] + '</b><em class="' + dnV[2] + '">' + dnV[1] + '</em></div>' : '') + '</div>') +
+        (swTime ? '<p class="au-explain" style="font-size:.8rem;color:#c9f7df;margin-top:8px">Measured ' + (swSrc ? 'by the ' + esc(String(swSrc).replace(/^SWFO.*/i, 'SOLAR-1')) + ' spacecraft ' : '') + 'at ' + tm(new Date(swTime)) + ', about 1.5 million km toward the Sun. It reaches Earth about an hour later.</p>' : '') +
         '<p class="au-explain" style="font-size:.86rem">Aurora needs fast, dense solar wind with its magnetic field pointing <b>south</b>. When all three line up, the Kp climbs, often within an hour.</p>' +
         (nights.length ? '<p class="au-k" style="margin-top:16px">Highest Kp expected each night</p><div class="au-bars">' + nights.map(function(x){ var v = x.kp == null ? 0 : x.kp; return '<div style="height:' + Math.max(10, v / maxBar * 100) + '%;background:' + col(v) + '"><small>' + (x.kp == null ? '–' : kpText(v)) + '</small></div>'; }).join('') + '</div><div class="au-bl">' + nights.map(function(x){ return '<span>' + x.label + '</span>'; }).join('') + '</div>' : '') +
         '<div class="au-foot"><span>Data: NOAA Space Weather Prediction Center</span><a class="btn btn-primary" href="account/">Get aurora alerts by email</a></div></div>';
