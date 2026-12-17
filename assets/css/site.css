@@ -91,17 +91,8 @@ p{margin:0 0 1.05em}
 
 /* ---------- tonight strip ---------- */
 .tonight{background:#0b1016; color:#d5dbe3; border-top:1px solid #1d232b; border-bottom:1px solid #1d232b}
-.tonight .c-wrap{display:grid; grid-template-columns:minmax(220px,1.1fr) repeat(4,minmax(0,1fr)); gap:0}
-.tn-cell{padding:26px 22px; border-left:1px solid #1d232b}
-.tn-cell:first-child{border-left:0; padding-left:0}
-.tn-cell .t-label{color:#8d98a6; margin-bottom:8px}
 .tn-big{font:700 1.5rem/1.1 var(--c-display); color:#fff}
-.tn-sub{font-size:0.9rem; color:#a9b3bf; margin-top:6px; line-height:1.45}
-.tn-title{font:700 1.35rem/1.15 var(--c-display); color:#fff; margin:0 0 8px}
-.tn-title + p{font-size:0.92rem; color:#a9b3bf; margin:0}
-.tn-title + p a{color:var(--c-cyan)}
 .moon-ico{display:inline-block; width:28px; height:28px; vertical-align:-6px; margin-right:8px}
-@media (max-width:1060px){.tonight .c-wrap{grid-template-columns:repeat(2,minmax(0,1fr))} .tn-cell{border-left:0; border-top:1px solid #1d232b; padding-left:0} .tn-cell:first-child{grid-column:1/-1; border-top:0}}
 
 /* ---------- feature (image + text) ---------- */
 .feature{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:56px; align-items:center}
@@ -402,16 +393,7 @@ html.a11y-dark .click-load{background:#141a21}
 :is(.tonight,.wx-now).sky-night.sky-snow .tn-sky{background:linear-gradient(180deg, #232a34 0%, #2d3541 100%)}
 :is(.tonight,.wx-now).sky-day.sky-fog .tn-sky{background:linear-gradient(180deg, #6f7781 0%, #7f8791 100%)}
 :is(.tonight,.wx-now).sky-night.sky-fog .tn-sky{background:linear-gradient(180deg, #252a31 0%, #2f353d 100%)}
-.tonight.sky-on .tn-cell{border-color:rgba(255,255,255,.14)}
-.tonight.sky-on .tn-cell .t-label{color:rgba(255,255,255,.72)}
-.tonight.sky-on .tn-sub, .tonight.sky-on .tn-now + p{color:rgba(255,255,255,.86)}
-.tonight.sky-on p.tn-now{color:#fff}
-.tonight.sky-on .tn-now + p a{color:#fff; text-decoration-color:rgba(255,255,255,.6)}
 .tonight .tn-cell{text-shadow:0 1px 2px rgba(0,0,0,.18)}
-.tonight p.tn-now{font-size:0.92rem; color:#e4e9ef; margin:0 0 6px}
-.tn-now + p{font-size:0.92rem; color:#a9b3bf; margin:0}
-.tn-now + p a{color:var(--c-cyan)}
-.tonight.sky-on .tn-now + p{color:#d6dde5}
 
 /* ===== v2.4 Observing score, This week's sky ===== */
 :root{--tone-good:#0a7489; --tone-fair:#a8660b; --tone-poor:#6b7480}
@@ -698,3 +680,26 @@ html.dark .nf-night, html.night .nf-night{fill:rgba(255,255,255,.06)}
 @media (max-width:560px){ .wx-seg button{padding:8px 6px; font-size:.8rem} }
 @media (max-width:700px){ .wx-totals{grid-template-columns:1fr; gap:12px} .wx-chart{padding:14px 12px 12px} .wx-now-body{padding:22px 20px 18px} }
 html.a11y-contrast .wx-card{border-color:#fff}
+
+/* ---------- Tonight panel, compact (v2.13) ---------- */
+.tn-wrap{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); gap:28px; align-items:center; padding-top:28px; padding-bottom:28px}
+.tn-kicker{display:block; font:600 .8rem var(--c-sans); color:rgba(255,255,255,.7)}
+.tonight .tn-title{font:700 1.6rem/1.15 var(--c-display); color:#fff; margin:4px 0 8px}
+.tonight .tn-now{display:flex; align-items:center; gap:8px; margin:0; font-size:.95rem; color:#fff}
+.tonight .tn-now:empty{display:none}
+.tn-now b{font-weight:700}
+.tn-dot{margin:0 6px; opacity:.6}
+.tn-next{margin:10px 0 0; font-size:.88rem; color:rgba(255,255,255,.75)}
+.tn-links{display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 0}
+.tn-links a{font:600 .84rem var(--c-sans); color:#fff; text-decoration:none; padding:7px 13px; border-radius:999px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.16)}
+.tn-links a:hover{background:rgba(255,255,255,.2)}
+.tn-tiles{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px}
+.tn-tile{background:rgba(0,0,0,.26); border:1px solid rgba(255,255,255,.1); border-radius:14px; padding:13px 14px; display:flex; flex-direction:column; gap:4px; min-width:0; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px)}
+.tn-k{display:flex; align-items:center; gap:6px; font:600 .74rem var(--c-sans); color:rgba(255,255,255,.66)}
+.tn-k svg{width:15px; height:15px; color:var(--c-cyan); flex:none}
+.tn-tile b{font:700 1.12rem/1.2 var(--c-display); color:#fff; display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+.tn-tile b svg, .tn-tile b img{width:20px; height:20px}
+.tn-tile .tn-sub{font-size:.8rem; line-height:1.4; color:rgba(255,255,255,.72)}
+@media (max-width:1100px){ .tn-wrap{grid-template-columns:1fr; gap:18px} }
+@media (max-width:640px){ .tn-wrap{padding-top:22px; padding-bottom:22px} .tn-tiles{grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px} .tonight .tn-title{font-size:1.4rem} .tonight .tn-now{font-size:.88rem; align-items:flex-start} .tn-tile{padding:11px 12px} }
+html.night .tn-k svg{color:#bbb}

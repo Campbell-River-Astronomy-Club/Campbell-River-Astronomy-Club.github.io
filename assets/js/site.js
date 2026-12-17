@@ -247,6 +247,11 @@ function nightWindow(now){
   var sunAlt = A.Horizon(now, obs, A.Equator(A.Body.Sun, now, obs, true, true).ra, A.Equator(A.Body.Sun, now, obs, true, true).dec, 'normal').altitude;
   var set = (sunAlt < -0.833) ? A.SearchRiseSet(A.Body.Sun, obs, -1, now, -1) : A.SearchRiseSet(A.Body.Sun, obs, -1, now, 1);
   set = set ? set.date : now;
+  if(sunAlt < -0.833){ // before sunrise: once the previous night's darkness is over, "tonight" means the coming night
+    var dawnPrev = A.SearchAltitude(A.Body.Sun, obs, +1, set, 1, -18), riseP = A.SearchRiseSet(A.Body.Sun, obs, +1, set, 1);
+    var endDark = dawnPrev && riseP && dawnPrev.date < riseP.date ? dawnPrev.date : (riseP ? new Date(riseP.date.getTime() - 36e5) : null);
+    if(endDark && now > endDark){ var nx = A.SearchRiseSet(A.Body.Sun, obs, -1, now, 2); if(nx) set = nx.date; }
+  }
   var rise = A.SearchRiseSet(A.Body.Sun, obs, +1, set, 1); rise = rise ? rise.date : null;
   var dusk = A.SearchAltitude(A.Body.Sun, obs, -1, set, 1, -18);
   var dawn = dusk ? A.SearchAltitude(A.Body.Sun, obs, +1, dusk.date, 1, -18) : null;
@@ -279,12 +284,12 @@ function initTonight(){
     set('date', day(w.set));
     set('sunset', tm(w.set));
     set('sunset-sub', 'Sunrise ' + tm(w.rise));
-    set('dark', w.dusk ? tm(w.dusk) + ' to ' + tm(w.dawn) : 'Twilight all night');
-    set('dark-sub', w.dusk ? 'Full astronomical darkness, Sun more than 18° below the horizon' : 'Near midsummer the Sun never gets 18° below the horizon at our latitude');
+    set('dark', w.dusk ? tm(w.dusk) : 'Twilight all night');
+    set('dark-sub', w.dusk ? 'Until ' + tm(w.dawn) + ', ' + (Math.round((w.dawn - w.dusk) / 36e5 * 2) / 2) + ' hours of full darkness' : 'The Sun never gets 18° below the horizon near midsummer');
     set('moon', moonIcon(phase) + Math.round(illum*100) + '% lit');
-    set('moon-sub', moonName(phase) + '. ' + (mrise ? 'Rises ' + tm(mrise.date) : '') + (mset ? ', sets ' + tm(mset.date) : '') + '.');
+    set('moon-sub', moonName(phase) + (mrise ? ', rises ' + tm(mrise.date) : '') + (mset ? ', sets ' + tm(mset.date) : ''));
     set('planets', planets.length ? planets.map(function(p){ return p.name; }).join(', ') : 'None well placed');
-    set('planets-sub', planets.length ? planets.map(function(p){ return p.name + ' ' + Math.round(p.alt) + '° ' + compass(p.az); }).join(', ') + ' at ' + tm(new Date(when.getTime()+30*60000)) : 'Check back in a few weeks, or try the Moon and bright stars.');
+    set('planets-sub', planets.length ? planets.slice(0, 2).map(function(p){ return p.name + ' ' + Math.round(p.alt) + '° ' + compass(p.az); }).join(', ') + ' at ' + tm(new Date(when.getTime()+30*60000)) : 'Try the Moon and bright stars');
     var nf = full && newm ? (full.date < newm.date ? 'Next full Moon ' + day(full.date) : 'Next new Moon ' + day(newm.date) + ', the darkest skies of the month') : '';
     set('next', nf);
   }catch(e){ box.querySelector('[data-t="sunset"]').textContent = 'Unavailable'; if(window.console) console.warn(e); }
@@ -311,7 +316,7 @@ function initSkyBackdrop(box){
     var c = d.current, sc = skyScene(c.weather_code, c.cloud_cover, c.is_day === 1), day = c.is_day === 1;
     box.classList.add('sky-on', 'sky-' + sc.k, day ? 'sky-day' : 'sky-night');
     var now = box.querySelector('[data-t="now"]');
-    if(now) now.textContent = 'Right now: ' + sc.label + ', ' + Math.round(c.temperature_2m) + '°C, ' + c.cloud_cover + '% cloud, wind ' + Math.round(c.wind_speed_10m) + ' km/h';
+    if(now) now.innerHTML = wxIcon(c.weather_code, c.cloud_cover, day, 22) + '<span><b>' + Math.round(c.temperature_2m) + '°</b> ' + sc.label + '<span class="tn-dot" aria-hidden="true">·</span>' + c.cloud_cover + '% cloud<span class="tn-dot" aria-hidden="true">·</span>Wind ' + Math.round(c.wind_speed_10m) + ' km/h</span>';
     skyCanvas(sky, sc, day, c.weather_code);
   }).catch(function(){});
 }

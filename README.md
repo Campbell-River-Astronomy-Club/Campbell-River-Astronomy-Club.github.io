@@ -39,6 +39,7 @@ Forms post to a Google Apps Script web app in the club's Google account (set `FO
 
 ## Version history
 
+- 2.13 (December 17, 2026): Compact redesign of the Tonight panel: summary with current weather, score and quick links beside four tiles for sunset, darkness, Moon and planets. Fixed the panel showing the previous night’s date in the morning before sunrise.
 - 2.12 (December 17, 2026): New weather section on Sky Conditions in the style of a phone weather app: current conditions over a live sky, an animated wind map of Vancouver Island, one chart card that switches between temperature (actual or feels like), cloud, rain, wind and humidity with past hours, now, highs and lows marked, and rain totals for the last and next 24 hours. Coastline from Natural Earth.
 - 2.11 (December 14, 2026): Added Les Disher’s Lobster Claw Nebula (Sh2-157) to the gallery.
 - 2.10 (December 14, 2026): Environment Canada colour-coded weather alerts for Campbell River shown under the header on every page; forecasts now use Environment Canada’s HRDPS and GEM models; new Night forecast on Sky Conditions with 48-hour charts for cloud by height, temperature and dew point, wind, rain and humidity.
