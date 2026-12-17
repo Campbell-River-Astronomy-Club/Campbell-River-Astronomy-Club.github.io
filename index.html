@@ -18,9 +18,9 @@
 <link rel="icon" type="image/png" sizes="48x48" href="assets/img/brand/favicon-48.png">
 <link rel="apple-touch-icon" href="assets/img/brand/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="stylesheet" href="assets/css/fonts.css?v=2.15">
-<link rel="stylesheet" href="assets/css/chrome.css?v=2.15">
-<link rel="stylesheet" href="assets/css/site.css?v=2.15">
+<link rel="stylesheet" href="assets/css/fonts.css?v=2.16">
+<link rel="stylesheet" href="assets/css/chrome.css?v=2.16">
+<link rel="stylesheet" href="assets/css/site.css?v=2.16">
 
 <script>try{var p=JSON.parse(localStorage.getItem('crac-a11y')||'{}'),h=document.documentElement;if(p.text==='lg')h.classList.add('a11y-text-lg');if(p.text==='xl')h.classList.add('a11y-text-xl');if(p.contrast)h.classList.add('a11y-contrast');else if(p.dark)h.classList.add('a11y-dark');if(p.night||localStorage.getItem('ingress-night')==='1')h.classList.add('night');if(p.motion)h.classList.add('a11y-motion');if(p.font)h.classList.add('a11y-font');if(p.links)h.classList.add('a11y-links');if(sessionStorage.getItem('scode-splash')==='1')h.classList.add('no-splash');}catch(e){}</script>
 </head>
@@ -108,19 +108,21 @@
   <noscript><div class="c-wrap"><p>Turn on JavaScript to see tonight's sky, calculated for Campbell River.</p></div></noscript>
 </section>
 
-<section class="sec tight smf-sec" aria-labelledby="smf-h">
-  <div class="c-wrap">
-    <a class="smf" href="sky-map.html">
-      <span class="smf-img"><img src="assets/img/skymap-preview.jpg" width="1200" height="675" alt="The sky map showing Cygnus with the North America Nebula selected and a club member’s photo of it." loading="lazy"></span>
-      <span class="smf-txt">
-        <span class="smf-new">New</span>
-        <span class="smf-h" id="smf-h">Tonight’s sky map</span>
-        <span class="smf-p">A live map of the sky over Campbell River. Pick your equipment and it highlights the best of about 740 galaxies, clusters and nebulae, with club members’ photos of each.</span>
-        <span class="smf-btn">Open the sky map <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <span class="smf-find">Find it any time: Menu, then <b>Sky Conditions</b>, then the <b>Sky map</b> tab.</span>
-      </span>
-    </a>
+<section class="smb" aria-labelledby="smb-h">
+  <img class="smb-bg" src="assets/img/photos/cal-orion.jpg" alt="" loading="lazy">
+  <div class="c-wrap smb-in">
+    <span class="t-label on-dark">New on the website</span>
+    <h2 class="t-h2" id="smb-h">Tonight’s sky map</h2>
+    <p class="t-lede">See what is above Campbell River tonight. Choose your eyes, binoculars or telescope, and the map shows the best galaxies, star clusters and nebulae to find, with club members’ photos of them.</p>
+    <div class="btn-row"><a class="btn btn-primary" href="sky-map.html">Open the sky map</a><a class="btn btn-ghost" href="conditions.html">Sky conditions</a></div>
+    <dl class="smb-facts">
+      <div><dt>About 740</dt><dd>deep-sky objects, plus the Moon and planets</dd></div>
+      <div><dt>5 ways to look</dt><dd>from your eyes to a smart telescope</dd></div>
+      <div><dt>Club photos</dt><dd>by Cal Dawson, Les Disher and Linden</dd></div>
+    </dl>
+    <p class="smb-find">Find it any time under Sky Conditions, then the Sky map tab.</p>
   </div>
+  <span class="hero-credit">Orion Nebula (M42). Photo: Cal Dawson</span>
 </section>
 
 <section class="sec" aria-labelledby="feat-h">
@@ -314,13 +316,13 @@
     <div class="c-foot-bottom">
       <span>© <span data-year>2026</span> Campbell River Astronomy Club. All rights reserved. Member photographs © their photographers.</span>
       <nav aria-label="Legal"><a href="privacy.html">Privacy</a><a href="cookies.html">Cookies and storage</a><a href="terms.html">Terms of use</a><a href="accessibility.html">Accessibility</a><a href="sitemap.html">Site map</a></nav>
-      <span>Version 2.15, updated December 12, 2026</span>
+      <span>Version 2.16, updated December 12, 2026</span>
       <a class="c-scode" href="about.html#credits"><img src="assets/img/brand/scode-64.png" width="24" height="24" alt="">Powered by SCODE</a>
     </div>
   </div>
 </footer>
 </div>
-<script src="assets/js/astronomy.min.js?v=2.15" defer></script>
-<script src="assets/js/site.js?v=2.15" defer></script>
+<script src="assets/js/astronomy.min.js?v=2.16" defer></script>
+<script src="assets/js/site.js?v=2.16" defer></script>
 </body>
 </html>

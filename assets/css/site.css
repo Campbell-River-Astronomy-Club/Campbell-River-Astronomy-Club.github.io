@@ -797,21 +797,25 @@ html.night .tn-k svg{color:#bbb}
 .sm-sym{flex:none; width:32px; height:32px}
 @media (max-width:560px){ .sm-legend{grid-template-columns:1fr} }
 
-/* ---------- home feature for the sky map (v2.15) ---------- */
-.smf-sec{background:#fff}
-.smf{display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); background:#05080c; color:#fff; border-radius:22px; overflow:hidden; text-decoration:none; border:1px solid #05080c; transition:box-shadow .2s}
-.smf:hover{box-shadow:0 0 0 3px var(--c-cyan)}
-.smf:focus-visible{outline:3px solid var(--c-cyan); outline-offset:3px}
-.smf-img{display:block; background:#060d1c}
-.smf-img img{display:block; width:100%; height:100%; object-fit:cover}
-.smf-txt{display:flex; flex-direction:column; justify-content:center; gap:10px; padding:28px 30px}
-.smf-new{align-self:flex-start; background:var(--c-cyan); color:#05080c; font:700 .74rem var(--c-sans); padding:3px 10px; border-radius:999px}
-.smf-h{font:700 clamp(1.5rem,2.6vw,2rem)/1.1 var(--c-display); color:#fff}
-.smf-p{color:#dff7fa; line-height:1.55}
-.smf-btn{align-self:flex-start; display:inline-flex; align-items:center; gap:8px; margin-top:6px; background:var(--c-cyan); color:#05080c; font:700 .95rem var(--c-sans); padding:11px 18px; border-radius:12px}
-.smf-find{font-size:.82rem; color:#bfeff5}
-.smf-find b{color:#fff}
-@media (max-width:860px){ .smf{grid-template-columns:1fr} .smf-img{aspect-ratio:5/3} .smf-txt{padding:20px 18px 22px} }
+/* ---------- home feature for the sky map (v2.16) ---------- */
+.smb{position:relative; background:#000; color:#fff; overflow:hidden; isolation:isolate}
+.smb-bg{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:70% 45%; z-index:-2}
+.smb::before{content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg, rgba(0,0,0,.9) 0%, rgba(0,0,0,.7) 35%, rgba(0,0,0,0) 62%)}
+.smb-in{padding-top:88px; padding-bottom:84px}
+.smb .t-h2{color:#fff; max-width:16ch}
+.smb .btn-ghost{color:#fff} .smb .btn-ghost:hover{background:#fff; color:#000; border-color:#fff}
+.smb .t-lede{color:#dfe5ec; max-width:46ch; margin-top:16px}
+.smb-facts{display:grid; grid-template-columns:repeat(3,minmax(0,190px)); gap:28px; margin:40px 0 0}
+.smb-facts div{border-top:2px solid var(--c-cyan); padding-top:12px}
+.smb-facts dt{font:700 1.3rem/1.15 var(--c-display); color:#fff}
+.smb-facts dd{margin:4px 0 0; font-size:.88rem; color:#dfe5ec; line-height:1.4}
+.smb-find{margin:28px 0 0; font:400 .8rem var(--c-mono); color:#dfe5ec}
+@media (max-width:760px){
+  .smb::before{background:linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,.85) 45%, rgba(0,0,0,.95) 100%)}
+  .smb-bg{object-position:60% 20%; height:60%}
+  .smb-in{padding-top:200px; padding-bottom:56px}
+  .smb-facts{grid-template-columns:1fr; gap:14px; margin-top:28px}
+}
 /* ---------- aurora card ---------- */
 .au{position:relative; overflow:hidden; isolation:isolate; background:#04070b; color:#fff; border-radius:20px; border:1px solid rgba(61,220,132,.25); min-height:300px}
 .au-sky{position:absolute; inset:0; width:100%; height:100%; z-index:-1}
@@ -863,3 +867,20 @@ html.night .tn-k svg{color:#bbb}
   .sm-bestbtn{padding:9px 12px; font-size:.82rem; margin-top:6px}
   .sm-kit-light button{flex-direction:row; font-size:.8rem; padding:8px 6px}
 }
+/* sky map search (v2.16) */
+.sm-top{pointer-events:none}
+.sm-searchbtn{pointer-events:auto; display:inline-flex; align-items:center; gap:6px; border:1px solid var(--c-cyan); background:#05080c; color:#fff; font:600 .84rem var(--c-sans); padding:7px 12px; border-radius:999px; cursor:pointer}
+.sm-searchbtn svg{color:var(--c-cyan)}
+.sm-search{position:absolute; left:10px; right:10px; top:10px; z-index:4; background:#05080c; border:1px solid var(--c-cyan); border-radius:14px; padding:8px; box-shadow:0 14px 40px rgba(0,0,0,.6)}
+.sm-sbar{display:flex; gap:6px}
+.sm-sbar input{flex:1; min-width:0; background:#0a1018; border:1px solid rgba(56,214,230,.4); color:#fff; border-radius:10px; padding:10px 12px; font:500 1rem var(--c-sans)}
+.sm-sbar input:focus{outline:2px solid var(--c-cyan); outline-offset:0}
+.sm-sclose{border:0; background:transparent; color:var(--c-cyan); font:600 .9rem var(--c-sans); padding:0 8px; cursor:pointer}
+.sm-results{list-style:none; margin:6px 0 0; padding:0; max-height:300px; overflow-y:auto}
+.sm-results button{width:100%; display:flex; gap:10px; align-items:center; text-align:left; background:transparent; border:0; color:#fff; padding:9px 6px; border-radius:10px; cursor:pointer}
+.sm-results button:hover, .sm-results button:focus-visible{background:#0a7489}
+.sm-results b{display:block; font-size:.95rem}
+.sm-results small{display:block; font-size:.78rem; color:#bfeff5}
+.sm-hint{padding:10px 6px; font-size:.85rem; color:#bfeff5}
+.sm.searching .sm-top{visibility:hidden}
+@media (max-width:640px){ .sm-dir{display:none} .sm-searchbtn span{display:none} .sm-searchbtn{padding:6px 8px} }

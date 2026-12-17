@@ -1254,6 +1254,7 @@ function initWindMap(dataP){
 // Live NOAA SWPC data, explained in plain language for Campbell River (about 55° geomagnetic latitude).
 function swpcRows(d, keys){ if(!Array.isArray(d)) return []; if(Array.isArray(d[0])){ var hd = d[0]; return d.slice(1).map(function(r){ var o = {}; hd.forEach(function(k, i){ o[k] = r[i]; }); return o; }); } return d; }
 function swpcTime(s){ s = String(s || '').replace(' ', 'T'); if(!/Z|[+-]\d\d:?\d\d$/.test(s)) s += 'Z'; return new Date(s); }
+function kpText(v){ var n = Math.round(v * 3) / 3, i = Math.floor(n + 1e-6), f = Math.round((n - i) * 3); return f === 0 ? String(i) : f === 1 ? i + '+' : (i + 1) + '−'; }
 function initAurora(){
   var box = document.getElementById('aurora'); if(!box || !window.fetch) return;
   var body = box.querySelector('.au-body'), U = 'https://services.swpc.noaa.gov/products/';
@@ -1262,8 +1263,8 @@ function initAurora(){
   // Solar wind: try the real-time solar wind feed first, then the older 2-hour and 1-day products.
   var firstGood = function(urls, keys){ var i = 0; var next = function(){ if(i >= urls.length) return Promise.resolve([]); return get(urls[i++]).then(function(d){ var rows = swpcRows(d); var ok = rows.some(function(x){ return keys.some(function(k){ return x[k] != null && !isNaN(parseFloat(x[k])); }); }); return ok ? rows : next(); }); }; return next(); };
   Promise.all([get(U + 'noaa-planetary-k-index.json'), get(U + 'noaa-planetary-k-index-forecast.json'),
-    firstGood([J + 'rtsw_wind_1m.json', U + 'solar-wind/plasma-2-hour.json', U + 'solar-wind/plasma-1-day.json'], ['proton_speed', 'speed']),
-    firstGood([J + 'rtsw_mag_1m.json', U + 'solar-wind/mag-2-hour.json', U + 'solar-wind/mag-1-day.json'], ['bz_gsm'])]).then(function(r){
+    firstGood([U + 'solar-wind/plasma-2-hour.json', U + 'solar-wind/plasma-1-day.json', J + 'rtsw_wind_1m.json'], ['speed', 'proton_speed']),
+    firstGood([U + 'solar-wind/mag-2-hour.json', U + 'solar-wind/mag-1-day.json', J + 'rtsw_mag_1m.json'], ['bz_gsm'])]).then(function(r){
     var kpRows = swpcRows(r[0]), kpNow = null, kpTime = null;
     for(var i = kpRows.length - 1; i >= 0; i--){ var v = parseFloat(kpRows[i].Kp != null ? kpRows[i].Kp : kpRows[i].kp); if(!isNaN(v)){ kpNow = v; kpTime = swpcTime(kpRows[i].time_tag); break; } }
     if(kpNow == null) throw new Error('no kp');
@@ -1282,6 +1283,8 @@ function initAurora(){
     var tonight = nights[0] && nights[0].kp != null ? nights[0].kp : kpNow;
     var pl = r[2], mg = r[3];
     // newest reading: the real-time feed lists newest first, the products list oldest first
+    // only the spacecraft NOAA is currently using (the real-time feed also lists the backup)
+    pl = pl.filter(function(x){ return x.active === undefined || x.active === true; }); mg = mg.filter(function(x){ return x.active === undefined || x.active === true; });
     var last = function(rows, ks){ var best = null, bt = 0; rows.forEach(function(x){ ks.forEach(function(k){ var v = parseFloat(x[k]); if(!isNaN(v)){ var t = swpcTime(x.time_tag).getTime(); if(t >= bt){ bt = t; best = v; } } }); }); return best; };
     var speed = last(pl, ['proton_speed', 'speed']), dens = last(pl, ['proton_density', 'density']), bz = last(mg, ['bz_gsm']);
     var lvl = kpNow >= 9 ? 'Extreme storm' : kpNow >= 8 ? 'Severe storm' : kpNow >= 7 ? 'Strong storm' : kpNow >= 6 ? 'Moderate storm' : kpNow >= 5 ? 'Minor storm' : kpNow >= 4 ? 'Active' : kpNow >= 3 ? 'Unsettled' : 'Quiet';
@@ -1297,16 +1300,16 @@ function initAurora(){
     body.innerHTML =
       '<div><p class="au-k">Northern lights from Campbell River</p><div class="au-top"><div class="au-ring"><svg viewBox="0 0 140 140" role="img" aria-label="Kp index ' + kpNow.toFixed(1) + ' out of 9"><defs><linearGradient id="au-gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ddc84"/><stop offset="1" stop-color="' + (k >= 6 ? '#ff6fb1' : '#38d6e6') + '"/></linearGradient></defs>' +
         '<circle cx="70" cy="70" r="' + R + '" fill="none" stroke="rgba(61,220,132,.14)" stroke-width="12"/><circle class="au-arc" cx="70" cy="70" r="' + R + '" fill="none" stroke="url(#au-gr)" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + (C * Math.max(.03, kpNow / 9)).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 70 70)"/>' +
-        '<text x="70" y="72" text-anchor="middle" font-size="40" font-weight="300" fill="#fff" font-family="IBM Plex Sans,sans-serif">' + kpNow.toFixed(1).replace('.0', '') + '</text><text x="70" y="95" text-anchor="middle" font-size="12" font-weight="600" fill="#c9f7df" font-family="IBM Plex Sans,sans-serif">Kp of 9</text></svg></div>' +
+        '<text x="70" y="72" text-anchor="middle" font-size="40" font-weight="300" fill="#fff" font-family="IBM Plex Sans,sans-serif">' + kpText(kpNow) + '</text><text x="70" y="95" text-anchor="middle" font-size="12" font-weight="600" fill="#c9f7df" font-family="IBM Plex Sans,sans-serif">Kp of 9</text></svg></div>' +
         '<div><div class="au-lvl">' + lvl + '</div><p class="au-chance">Chance of seeing it tonight<b>' + chance[0] + '</b></p></div></div>' +
         '<p class="au-explain">' + chance[1] + '</p>' +
-        '<p class="au-explain" style="font-size:.86rem;color:#c9f7df">The Kp index (0 to 9) measures how disturbed Earth’s magnetic field is. Measured ' + (kpTime ? fmt(kpTime, {weekday:'short', hour:'numeric', minute:'2-digit'}).replace('a.m.','AM').replace('p.m.','PM') : 'recently') + '.</p></div>' +
+        '<p class="au-explain" style="font-size:.86rem;color:#c9f7df">The Kp index (0 to 9) measures how disturbed Earth’s magnetic field is. This reading (' + kpText(kpNow) + ', or ' + kpNow.toFixed(2) + ') covers ' + (kpTime ? tm(kpTime) + ' to ' + tm(new Date(kpTime.getTime() + 3*36e5)) + ' ' + fmt(kpTime, {weekday:'short'}) : 'the last three hours') + ', from NOAA. Other sites may show a slightly different value from a different 3-hour period.</p></div>' +
       '<div><p class="au-k">What the Sun is sending right now</p>' + (speed == null && bz == null && dens == null ? '<p class="au-explain">Live solar wind readings are not available from NOAA at the moment. The Kp index and forecast above and below are still current.</p>' : '<div class="au-minis">' +
         (speed != null ? '<div><span>Solar wind speed</span><b>' + spV[0] + '</b><em class="' + spV[2] + '">' + spV[1] + '</em></div>' : '') +
         (bz != null ? '<div><span>Magnetic direction (Bz)</span><b>' + bzV[0] + '</b><em class="' + bzV[2] + '">' + bzV[1] + '</em></div>' : '') +
         (dens != null ? '<div><span>Solar wind density</span><b>' + dnV[0] + '</b><em class="' + dnV[2] + '">' + dnV[1] + '</em></div>' : '') + '</div>') +
         '<p class="au-explain" style="font-size:.86rem">Aurora needs fast, dense solar wind with its magnetic field pointing <b>south</b>. When all three line up, the Kp climbs, often within an hour.</p>' +
-        (nights.length ? '<p class="au-k" style="margin-top:16px">Highest Kp expected each night</p><div class="au-bars">' + nights.map(function(x){ var v = x.kp == null ? 0 : x.kp; return '<div style="height:' + Math.max(10, v / maxBar * 100) + '%;background:' + col(v) + '"><small>' + (x.kp == null ? '–' : v.toFixed(1).replace('.0','')) + '</small></div>'; }).join('') + '</div><div class="au-bl">' + nights.map(function(x){ return '<span>' + x.label + '</span>'; }).join('') + '</div>' : '') +
+        (nights.length ? '<p class="au-k" style="margin-top:16px">Highest Kp expected each night</p><div class="au-bars">' + nights.map(function(x){ var v = x.kp == null ? 0 : x.kp; return '<div style="height:' + Math.max(10, v / maxBar * 100) + '%;background:' + col(v) + '"><small>' + (x.kp == null ? '–' : kpText(v)) + '</small></div>'; }).join('') + '</div><div class="au-bl">' + nights.map(function(x){ return '<span>' + x.label + '</span>'; }).join('') + '</div>' : '') +
         '<div class="au-foot"><span>Data: NOAA Space Weather Prediction Center</span><a class="btn btn-primary" href="account/">Get aurora alerts by email</a></div></div>';
     auroraSky(box, g, k);
   }).catch(function(e){ if(window.console) console.warn(e); body.innerHTML = '<p class="au-load">Aurora data from NOAA could not be loaded right now. Try again in a few minutes.</p>'; });

@@ -15,8 +15,9 @@ var compass = function(az){ return ['N','NE','E','SE','S','SW','W','NW'][Math.ro
 
 /* ---------- object types and symbols ---------- */
 var TKEY = {s:'g', s0:'g', sd:'g', e:'g', i:'g', g:'g', gg:'g', gc:'gc', oc:'oc', en:'bn', bn:'bn', sfr:'bn', rn:'bn', pn:'pn', snr:'snr', ds:'ds', as:'as', pl:'pl', moon:'moon', dn:'dn', pos:'oc'};
-var TNAME = {g:'Galaxy', gc:'Globular cluster', oc:'Open cluster', bn:'Bright nebula', pn:'Planetary nebula', snr:'Supernova remnant', ds:'Double star', as:'Asterism', pl:'Planet', moon:'The Moon', dn:'Dark nebula'};
+var TNAME = {st:'Star', g:'Galaxy', gc:'Globular cluster', oc:'Open cluster', bn:'Bright nebula', pn:'Planetary nebula', snr:'Supernova remnant', ds:'Double star', as:'Asterism', pl:'Planet', moon:'The Moon', dn:'Dark nebula'};
 var TDESC = {
+  st:'A star: a sun of its own, many light-years away. Its colour shows its temperature, from cool orange to hot blue-white.',
   g:'A galaxy: hundreds of billions of stars, so far away that its light left long before there were people on Earth.',
   gc:'A globular cluster: a tight ball of hundreds of thousands of very old stars orbiting our galaxy.',
   oc:'An open cluster: a loose family of young stars that formed together from the same cloud of gas.',
@@ -39,7 +40,8 @@ function symSVG(k, c, s){
     as:'<path d="M5 20L11 12L17 17L25 9" fill="none" stroke="'+c+'" stroke-width="1.4" stroke-dasharray="2 2"/><g fill="'+c+'"><circle cx="5" cy="20" r="2.1"/><circle cx="11" cy="12" r="2.1"/><circle cx="17" cy="17" r="2.1"/><circle cx="25" cy="9" r="2.1"/></g>',
     pl:'<circle cx="15" cy="15" r="6.5" fill="'+c+'"/><ellipse cx="15" cy="15" rx="13" ry="4" fill="none" stroke="'+c+'" stroke-width="1.6" transform="rotate(-18 15 15)"/>',
     moon:'<path d="M19 4.5a11 11 0 1 0 6.5 18A9 9 0 0 1 19 4.5z" fill="'+c+'"/>',
-    dn:'<rect x="4" y="4" width="22" height="22" rx="7" fill="none" stroke="'+c+'" stroke-width="1.8" stroke-dasharray="3 2.6"/>'};
+    dn:'<rect x="4" y="4" width="22" height="22" rx="7" fill="none" stroke="'+c+'" stroke-width="1.8" stroke-dasharray="3 2.6"/>',
+    st:'<path d="M15 3l2.6 9.4L27 15l-9.4 2.6L15 27l-2.6-9.4L3 15l9.4-2.6z" fill="'+c+'"/>'};
   return '<svg viewBox="0 0 30 30" width="'+s+'" height="'+s+'" aria-hidden="true">'+(g[k]||g.bn)+'</svg>';
 }
 var KITS = [
@@ -53,6 +55,7 @@ function kitIcon(k){ for(var i = 0; i < KITS.length; i++) if(KITS[i][0] === k) r
 function rate(o, kit){
   var m = o.m, k = o.tk, d = o.size;
   if(k === 'moon') return 2;
+  if(k === 'st') return kit === 'eyes' ? (m <= 4.5 ? 2 : 1) : 2;
   if(k === 'pl') return kit === 'eyes' ? (m < 3 ? 2 : 0) : kit === 'smart' ? 1 : 2;
   if(k === 'ds') return {eyes: m < 2.5 && o.k === 'MIZAR' ? 1 : 0, bino: o.k === 'MIZAR' || o.k === 'MUCEP' ? 2 : 1, small: 2, large: 2, smart: 1}[kit];
   if(k === 'as') return {eyes: m <= 4 ? 1 : 0, bino: 2, small: 1, large: 0, smart: 1}[kit];
@@ -94,7 +97,7 @@ function sizeArc(d){ var a = String(d || '').split('x').map(parseFloat).filter(f
 var TERR = (function(){ var a = []; for(var i = 0; i < 360; i++){ var x = i * D; a.push(Math.max(0, 0.9 + 0.7*Math.sin(x*3 + 1.3) + 0.45*Math.sin(x*7 + 0.4) + 0.25*Math.sin(x*17 + 2.1) + 0.12*Math.sin(x*41))); } return a; })();
 
 /* ---------- state ---------- */
-var A = window.Astronomy, obs = null, SKY = null, OBJ = [], BY = {};
+var A = window.Astronomy, obs = null, SKY = null, OBJ = [], STARS = [], BY = {};
 var st = {az: 180, alt: 45, fov: 110, kit: 'bino', time: new Date(), live: true, sel: null};
 try{ var sk = localStorage.getItem('crac-skymap-kit'); if(sk && /^(eyes|bino|small|large|smart)$/.test(sk)) st.kit = sk; }catch(e){}
 var box, cv, ctx, W = 0, H = 0, dpr = 1, drawn = [], dirty = true;
@@ -126,37 +129,37 @@ function draw(){
   var bg = g.createLinearGradient(0, 0, 0, H);
   bg.addColorStop(0, mix('#3f78b5', '#060d1c', dark)); bg.addColorStop(.65, mix('#6d9fd1', '#0d1a36', dark)); bg.addColorStop(1, mix('#a7c7e6', '#18284c', dark));
   g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  var zoom = 110 / st.fov, magLim = Math.min(6.05, 4.6 + 1.4 * Math.log2(Math.max(1, zoom))) - (1 - dark) * 3.5;
+  var zoom = 110 / st.fov, magLim = Math.min(6.05, 3.9 + 0.9 * Math.log2(Math.max(1, zoom))) - (1 - dark) * 3;
   // Milky Way
   if(dark > .4){ SKY.mw.forEach(function(level, li){ g.beginPath(); level.forEach(function(poly){ poly.forEach(function(ring){ var started = false; ring.forEach(function(c){ var p = pr(c[0], c[1]); if(!p || p[3] < -.1){ started = false; return; } if(!started){ g.moveTo(p[0], p[1]); started = true; } else g.lineTo(p[0], p[1]); }); g.closePath(); }); });
     g.fillStyle = 'rgba(175,195,235,' + (0.045 * dark) + ')'; g.fill('evenodd'); }); }
   // constellation lines
-  g.strokeStyle = 'rgba(232,160,87,' + (0.3 + 0.35*dark) + ')'; g.lineWidth = 1.2; g.beginPath();
+  g.strokeStyle = 'rgba(232,160,87,' + (0.18 + 0.17*dark) + ')'; g.lineWidth = 1; g.beginPath();
   SKY.lines.forEach(function(f){ f.forEach(function(seg){ var prev = null; seg.forEach(function(c){ var p = pr(c[0], c[1]); if(p && prev && Math.abs(p[0]-prev[0]) + Math.abs(p[1]-prev[1]) < W){ g.moveTo(prev[0], prev[1]); g.lineTo(p[0], p[1]); } prev = p; }); }); });
   g.stroke();
   // stars
   SKY.stars.forEach(function(s){ if(s[2] > magLim) return; var p = pr(s[0], s[1]); if(!p || p[2] < -0.02) return;
-    var r = Math.max(.55, (3.3 - .5*s[2]) * Math.min(1.6, Math.pow(zoom, .3))); g.globalAlpha = Math.min(1, .5 + (magLim - s[2]) * .2);
-    g.fillStyle = bv(s[3]); g.beginPath(); g.arc(p[0], p[1], r, 0, 6.2832); g.fill();
-    if(s[2] < 1.6){ g.globalAlpha = .18; g.beginPath(); g.arc(p[0], p[1], r*2.8, 0, 6.2832); g.fill(); } });
+    var r = Math.max(.5, (2.4 - .4*s[2]) * Math.min(1.5, Math.pow(zoom, .25))); g.globalAlpha = Math.min(.85, .35 + (magLim - s[2]) * .18);
+    g.fillStyle = bv(s[3]); g.beginPath(); g.arc(p[0], p[1], r, 0, 6.2832); g.fill(); });
   g.globalAlpha = 1;
   // constellation and star names
-  g.textAlign = 'center'; g.font = '500 12.5px "IBM Plex Sans",system-ui,sans-serif'; g.fillStyle = 'rgba(190,214,240,' + (0.55 + .3*dark) + ')';
+  g.textAlign = 'center'; g.font = '500 11.5px "IBM Plex Sans",system-ui,sans-serif'; g.fillStyle = 'rgba(190,214,240,' + (0.4 + .2*dark) + ')';
   SKY.cons.forEach(function(c){ var p = pr(c[1], c[2]); if(p && p[2] > .1 && p[3] > .5) g.fillText(c[0], p[0], p[1] + 18); });
-  g.textAlign = 'left'; g.font = '500 11.5px "IBM Plex Sans",system-ui,sans-serif'; g.fillStyle = 'rgba(255,255,255,.82)';
-  SKY.names.forEach(function(s){ if(zoom < 1.2 && s[3] > 1.3) return; var p = pr(s[1], s[2]); if(p && p[2] > .05) g.fillText(s[0], p[0] + 7, p[1] - 6); });
+  g.textAlign = 'left'; g.font = '500 11px "IBM Plex Sans",system-ui,sans-serif'; g.fillStyle = 'rgba(255,255,255,.6)';
+  SKY.names.forEach(function(s){ if(zoom < 1.5 && s[3] > 1) return; var p = pr(s[1], s[2]); if(p && p[2] > .05) g.fillText(s[0], p[0] + 7, p[1] - 6); });
   // deep sky objects
   drawn = []; var cand = [];
   OBJ.forEach(function(o){ var p = pr(o.ra, o.dec); if(!p || p[2] < 0.02 || p[0] < -20 || p[0] > W+20 || p[1] < -20 || p[1] > H+20) return;
-    var r = rate(o, st.kit); if(r < 2 && o.m > (zoom > 6 ? 12 : zoom > 2 ? 8 : 5)) return; cand.push([o, p, r, prio(o)]); });
+    if(!o.main && zoom < 4) return;
+    var r = rate(o, st.kit); if(r < 2 && !o.main && zoom < 6) return; cand.push([o, p, r, prio(o)]); });
   // keep the view readable: only the most rewarding objects are highlighted, more as you zoom in
-  var cap = zoom > 5 ? 9999 : Math.round(28 * Math.pow(zoom, 1.4)), goodC = cand.filter(function(c){ return c[2] === 2; }).sort(function(a, b){ return b[3] - a[3]; });
+  var cap = zoom > 4 ? 9999 : Math.round(30 * Math.pow(zoom, 1.2)), goodC = cand.filter(function(c){ return c[2] === 2; }).sort(function(a, b){ return b[3] - a[3]; });
   var keep = new Set(goodC.slice(0, cap).map(function(c){ return c[0]; }));
   cand = cand.filter(function(c){ return c[2] < 2 ? true : keep.has(c[0]); });
   cand.sort(function(a, b){ return a[2] - b[2] || b[0].m - a[0].m; });
-  var labels = cand.filter(function(c){ return c[2] === 2 && c[0].n; }).sort(function(a, b){ return b[3] - a[3]; }).slice(0, zoom > 5 ? 60 : Math.round(10 * Math.min(3, zoom)));
+  var labels = cand.filter(function(c){ return c[2] === 2 && c[0].n; }).sort(function(a, b){ return b[3] - a[3]; }).slice(0, zoom > 4 ? 80 : Math.round(16 * Math.min(3, zoom)));
   var lset = new Set(labels.map(function(c){ return c[0]; })), placed = [];
-  cand.forEach(function(c){ var o = c[0], p = c[1], good = c[2] === 2, s = good ? 24 : 17, img = SYM[(good ? 'c' : 'o') + o.tk];
+  cand.forEach(function(c){ var o = c[0], p = c[1], good = c[2] === 2, s = good ? 28 : 18, img = SYM[(good ? 'c' : 'o') + o.tk];
     g.globalAlpha = good ? 1 : .65; if(img && img.complete) g.drawImage(img, p[0] - s/2, p[1] - s/2, s, s); g.globalAlpha = 1;
     drawn.push([p[0], p[1], o]);
     if(lset.has(o)){ var lab = o.n, w = g.measureText(lab).width, bx = [p[0] + 13, p[1] - 9, p[0] + 19 + w, p[1] + 8];
@@ -229,19 +232,19 @@ function openSheet(o){
   var sh = $('.sm-sheet', box), ph = (SKY.photos[o.k] || []).slice(0, 6), L = lst(st.time);
   var eq = o.body ? A.Equator(A.Body[o.body], st.time, obs, true, true) : null, a = altaz(eq ? eq.ra*15 : o.ra, eq ? eq.dec : o.dec, L), alt = a[1] / D;
   var tr = track(o), cn = o.tk === 'pl' || o.tk === 'moon' ? '' : con(o);
-  var size = o.tk === 'moon' ? '31′' : o.tk === 'pl' ? 'Tiny disc' : o.tk === 'ds' ? 'Double' : o.size >= 60 ? (o.size/60).toFixed(o.size >= 120 ? 0 : 1) + '°' : Math.round(o.size) + '′';
+  var size = o.tk === 'moon' ? '31′' : o.tk === 'pl' ? 'Tiny disc' : o.tk === 'ds' ? 'Double' : o.tk === 'st' ? 'A point' : o.size >= 60 ? (o.size/60).toFixed(o.size >= 120 ? 0 : 1) + '°' : Math.round(o.size) + '′';
   var moons = o.size >= 15 && o.tk !== 'moon' && o.tk !== 'pl' ? ' (' + (o.size / 31).toFixed(o.size >= 62 ? 0 : 1).replace('.0','') + '× the Moon)' : '';
   var best = tr.best && tr.best.alt > 10 ? tm(tr.best.t) + ', ' + Math.round(tr.best.alt) + '° ' + compass(tr.best.az) : 'Not up tonight';
-  var desig = [o.m_id, o.id && o.id !== o.n && o.id !== o.m_id ? o.id : ''].filter(Boolean).join(' · ');
+  var nrm = function(x){ return String(x || '').replace(/[\s\u00a0]/g, ''); }, desig = [o.m_id, o.id && o.id !== o.n && nrm(o.id) !== nrm(o.m_id) ? o.id : ''].filter(Boolean).join(' · ');
   sh.innerHTML = '<button class="sm-close" type="button" aria-label="Close">×</button>' +
     (ph.length ? '<div class="sm-photos" tabindex="0" aria-label="Club photos">' + ph.map(function(p){ return '<figure><img src="assets/img/photos/' + p[0] + '.jpg" alt="' + esc((o.n || o.id) + ', photo by ' + p[1]) + '" loading="lazy"><figcaption>Photo: ' + esc(p[1]) + '</figcaption></figure>'; }).join('') + '</div>' +
       (ph.length > 1 ? '<p class="sm-swipe">' + ph.length + ' club photos. Swipe to see them all.</p>' : '')
-     : '<div class="sm-nophoto">' + symSVG(o.tk, CYAN, 72) + '<span>No club photo yet. Take one and send it in!</span></div>') +
+     : '<div class="sm-nophoto">' + symSVG(o.tk, CYAN, 72) + '<span>' + (o.tk === 'st' ? esc(o.n) + ' is a single star' : 'No club photo yet. Take one and send it in!') + '</span></div>') +
     '<div class="sm-sh-body"><div class="sm-title">' + symSVG(o.tk, '#0a7489', 30) + '<div><h2 id="sm-sh-h">' + esc(o.n || o.id) + '</h2><p>' + esc((desig ? desig + ' · ' : '') + (TNAME[o.tk] || 'Object') + (cn ? ' in ' + cn : '')) + '</p></div></div>' +
     '<dl class="sm-facts"><div><dt>Brightness</dt><dd>' + (o.tk === 'moon' ? A.Illumination(A.Body.Moon, st.time).phase_fraction.toFixed(2).replace(/^0\./, '').replace(/^1\.00$/, '100') + '% lit' : 'Mag ' + o.m.toFixed(1)) + '</dd></div><div><dt>Size</dt><dd>' + size + '</dd></div>' +
     '<div><dt>At ' + tm(st.time) + '</dt><dd>' + (alt > 0 ? Math.round(alt) + '° ' + compass(a[0]/D) : 'Below horizon') + '</dd></div><div><dt>Best tonight</dt><dd>' + best + '</dd></div></dl>' +
     (moons ? '<p class="sm-note">Size: ' + size + moons + '.</p>' : '') +
-    '<div class="sm-rates">' + KITS.map(function(k){ var r = rate(o, k[0]); return '<span class="r' + r + (k[0] === st.kit ? ' cur' : '') + '">' + kitIcon(k[0]) + k[1] + ': ' + RWORD[r] + '</span>'; }).join('') + '</div>' +
+    (o.tk === 'st' ? '<p class="sm-note">' + (o.m <= 4.5 ? 'Visible to the eye from a dark site. ' : '') + 'Colour: ' + (o.bv < 0 ? 'blue-white, a very hot star' : o.bv < .4 ? 'white' : o.bv < .8 ? 'yellow-white, like the Sun' : o.bv < 1.2 ? 'yellow-orange' : 'orange-red, a cooler star') + '.</p>' : '<div class="sm-rates">' + KITS.map(function(k){ var r = rate(o, k[0]); return '<span class="r' + r + (k[0] === st.kit ? ' cur' : '') + '">' + kitIcon(k[0]) + k[1] + ': ' + RWORD[r] + '</span>'; }).join('') + '</div>') +
     '<p class="sm-desc">' + esc(SKY.blurbs[o.k] || TDESC[o.tk] || '') + '</p>' +
     (ph.length ? '<a class="sm-gal" href="gallery.html">See all club photos in the gallery</a>' : '') + '</div>';
   sh.hidden = false; requestAnimationFrame(function(){ box.classList.add('sheet-open'); });
@@ -249,6 +252,31 @@ function openSheet(o){
 }
 function closeSheet(){ box.classList.remove('sheet-open'); st.sel = null; dirty = true; setTimeout(function(){ if(!box.classList.contains('sheet-open')) $('.sm-sheet', box).hidden = true; }, 260); }
 function centreOn(o){ var eq = o.body ? A.Equator(A.Body[o.body], st.time, obs, true, true) : null, a = altaz(eq ? eq.ra*15 : o.ra, eq ? eq.dec : o.dec, lst(st.time)); if(a[1] > 0){ st.az = a[0] / D; st.alt = Math.max(15, Math.min(85, a[1] / D)); } dirty = true; }
+
+/* ---------- search ---------- */
+function searchIndex(q){
+  q = q.toLowerCase().replace(/\s+/g, ' ').trim(); if(!q) return [];
+  var qn = q.replace(/[\s-]/g, ''), res = [];
+  var test = function(o){ var keys = [o.n, o.m_id, o.id].filter(Boolean).map(function(x){ return String(x).toLowerCase(); }), best = 0;
+    keys.forEach(function(k){ var kn = k.replace(/[\s\u00a0-]/g, ''); if(kn === qn) best = Math.max(best, 3); else if(k.indexOf(q) === 0 || kn.indexOf(qn) === 0) best = Math.max(best, 2); else if(k.indexOf(q) > 0) best = Math.max(best, 1); });
+    if(best) res.push([best, o]); };
+  OBJ.forEach(test); STARS.forEach(test); bodies(st.time).forEach(function(b){ test(BY[b.k] = Object.assign(BY[b.k] || {}, b)); });
+  return res.sort(function(a, b){ return b[0] - a[0] || (b[1].main ? 1 : 0) - (a[1].main ? 1 : 0) || a[1].m - b[1].m; }).slice(0, 8).map(function(r){ return r[1]; });
+}
+function initSearch(){
+  var btn = $('.sm-searchbtn', box), panel = $('.sm-search', box); if(!btn || !panel) return;
+  var inp = $('input', panel), list = $('.sm-results', panel);
+  var open = function(){ panel.hidden = false; box.classList.add('searching'); inp.value = ''; list.innerHTML = '<li class="sm-hint">Try Pleiades, M42, Andromeda, Vega or Jupiter</li>'; setTimeout(function(){ inp.focus(); }, 30); };
+  var close = function(){ panel.hidden = true; box.classList.remove('searching'); btn.focus({preventScroll: true}); };
+  btn.addEventListener('click', open); $('.sm-sclose', panel).addEventListener('click', close);
+  inp.addEventListener('keydown', function(e){ if(e.key === 'Escape') close(); if(e.key === 'Enter'){ var f = list.querySelector('button'); if(f) f.click(); } });
+  inp.addEventListener('input', function(){ var r = searchIndex(inp.value), L = lst(st.time);
+    list.innerHTML = r.length ? r.map(function(o){ var eq = o.body ? A.Equator(A.Body[o.body], st.time, obs, true, true) : null, a = altaz(eq ? eq.ra*15 : o.ra, eq ? eq.dec : o.dec, L);
+      return '<li><button type="button" data-k="' + o.k + '">' + symSVG(o.tk, CYAN, 24) + '<span><b>' + esc(o.n || o.id) + '</b><small>' + esc([o.m_id, TNAME[o.tk]].filter(Boolean).join(' · ')) + (a[1] > 0 ? ', ' + Math.round(a[1]/D) + '° ' + compass(a[0]/D) : ', below the horizon') + '</small></span></button></li>'; }).join('')
+      : (inp.value.trim() ? '<li class="sm-hint">No match. Try a common name, a Messier number like M31, or an NGC number.</li>' : '');
+  });
+  list.addEventListener('click', function(e){ var b = e.target.closest('button[data-k]'); if(!b) return; var o = BY[b.dataset.k]; if(!o) return; close(); centreOn(o); if(st.fov > 70) st.fov = 70; openSheet(o); });
+}
 
 /* ---------- best list ---------- */
 function bestList(){
@@ -285,10 +313,11 @@ function init(){
   document.querySelectorAll('.sm-kit').forEach(function(bar){ bar.innerHTML = KITS.map(function(k){ return '<button type="button" data-k="' + k[0] + '" aria-pressed="' + (k[0] === st.kit) + '" aria-label="' + k[1] + '">' + kitIcon(k[0]) + '<span class="sm-long">' + k[1] + '</span><span class="sm-short">' + k[2] + '</span></button>'; }).join(''); });
   document.querySelectorAll('.sm-kit button').forEach(function(b){ b.addEventListener('click', function(){ setKit(b.dataset.k); }); });
   Array.prototype.forEach.call(document.querySelectorAll('.sm-sym'), function(el){ el.innerHTML = symSVG(el.dataset.sym, '#0a7489', 32); });
-  loadSyms(); resize(); window.addEventListener('resize', resize);
+  loadSyms(); resize(); window.addEventListener('resize', resize); initSearch();
   fetch('assets/data/sky.json').then(function(r){ return r.json(); }).then(function(d){
     SKY = d;
-    OBJ = d.objs.map(function(a){ var o = {k: a[0], id: a[1], m_id: a[2], n: a[3], t: a[4], tk: TKEY[a[4]] || 'bn', m: a[5], d: a[6], size: sizeArc(a[6]), ra: a[7], dec: a[8]}; o.photo = !!d.photos[o.k]; BY[o.k] = o; return o; });
+    OBJ = d.objs.map(function(a){ var o = {k: a[0], id: a[1], m_id: a[2], n: a[3], t: a[4], tk: TKEY[a[4]] || 'bn', m: a[5], d: a[6], size: sizeArc(a[6]), ra: a[7], dec: a[8]}; o.photo = !!d.photos[o.k]; o.main = o.photo || !!d.blurbs[o.k] || !!o.m_id || o.tk === 'ds' || o.tk === 'as' || (!!o.n && o.m <= 5); BY[o.k] = o; return o; });
+    STARS = (d.snames || []).map(function(a){ var o = {k: 'STAR' + a[0].toUpperCase().replace(/[^A-Z0-9]/g, ''), id: a[0], m_id: '', n: a[0], t: 'st', tk: 'st', m: a[3], d: '', size: 0, ra: a[1], dec: a[2], bv: a[4], main: false}; BY[o.k] = o; return o; });
     box.classList.add('ready'); dirty = true; bestList(); loop();
     var q = location.hash.match(/obj=([A-Z0-9]+)/); if(q && BY[q[1]]){ centreOn(BY[q[1]]); openSheet(BY[q[1]]); }
   }).catch(function(e){ if(window.console) console.warn(e); $('.sm-load', box).textContent = 'The sky map could not be loaded. Try refreshing the page.'; });
@@ -313,8 +342,8 @@ function init(){
     var k = st.fov / Math.min(W, H*1.15) * 1.25;
     st.az = ((start.az - dx * k / Math.max(.35, Math.cos(st.alt*D))) % 360 + 360) % 360; st.alt = Math.max(-5, Math.min(90, start.alt + dy * k)); dirty = true; });
   var up = function(e){ var wasTap = moved < 6 && Object.keys(ptrs).length === 1; delete ptrs[e.pointerId]; pinch0 = 0;
-    if(wasTap){ var r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, best = null, bd = 26;
-      drawn.forEach(function(d){ var dist = Math.hypot(d[0]-x, d[1]-y); if(dist < bd){ bd = dist; best = d[2]; } });
+    if(wasTap){ var r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, best = null, bd = 34;
+      drawn.forEach(function(d){ var dist = Math.hypot(d[0]-x, d[1]-y) - (d[2].tk === 'st' ? 6 : 0); if(dist < bd){ bd = dist; best = d[2]; } });
       if(best) openSheet(best); else if(box.classList.contains('sheet-open')) closeSheet(); } };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', function(e){ delete ptrs[e.pointerId]; pinch0 = 0; });
   cv.addEventListener('wheel', function(e){ e.preventDefault(); st.fov = Math.max(4, Math.min(150, st.fov * (e.deltaY > 0 ? 1.12 : 1/1.12))); dirty = true; }, {passive: false});

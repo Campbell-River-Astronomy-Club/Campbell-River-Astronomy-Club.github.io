@@ -18,9 +18,9 @@
 <link rel="icon" type="image/png" sizes="48x48" href="assets/img/brand/favicon-48.png">
 <link rel="apple-touch-icon" href="assets/img/brand/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="stylesheet" href="assets/css/fonts.css?v=2.15">
-<link rel="stylesheet" href="assets/css/chrome.css?v=2.15">
-<link rel="stylesheet" href="assets/css/site.css?v=2.15">
+<link rel="stylesheet" href="assets/css/fonts.css?v=2.16">
+<link rel="stylesheet" href="assets/css/chrome.css?v=2.16">
+<link rel="stylesheet" href="assets/css/site.css?v=2.16">
 
 <script>try{var p=JSON.parse(localStorage.getItem('crac-a11y')||'{}'),h=document.documentElement;if(p.text==='lg')h.classList.add('a11y-text-lg');if(p.text==='xl')h.classList.add('a11y-text-xl');if(p.contrast)h.classList.add('a11y-contrast');else if(p.dark)h.classList.add('a11y-dark');if(p.night||localStorage.getItem('ingress-night')==='1')h.classList.add('night');if(p.motion)h.classList.add('a11y-motion');if(p.font)h.classList.add('a11y-font');if(p.links)h.classList.add('a11y-links');if(sessionStorage.getItem('scode-splash')==='1')h.classList.add('no-splash');}catch(e){}</script>
 </head>
@@ -86,7 +86,9 @@
       <div class="sm-top">
         <div class="sm-time"><button type="button" data-act="back" aria-label="One hour earlier">‹</button><b aria-live="polite">…</b><button type="button" data-act="fwd" aria-label="One hour later">›</button><button type="button" class="sm-now" data-act="now">Now</button></div>
         <span class="sm-dir"></span>
+        <button type="button" class="sm-searchbtn" aria-label="Search for an object or star"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>Search</span></button>
       </div>
+      <div class="sm-search" hidden role="search"><div class="sm-sbar"><input type="search" placeholder="Search objects and stars" aria-label="Search objects and stars" autocomplete="off"><button type="button" class="sm-sclose">Cancel</button></div><ul class="sm-results" aria-live="polite"></ul></div>
       <div class="sm-side" role="group" aria-label="View">
         <button type="button" data-dir="0">N</button><button type="button" data-dir="90">E</button><button type="button" data-dir="180">S</button><button type="button" data-dir="270">W</button><button type="button" data-act="up" aria-label="Look straight up">Up</button>
         <button type="button" data-act="zin" aria-label="Zoom in">+</button><button type="button" data-act="zout" aria-label="Zoom out">−</button>
@@ -132,7 +134,7 @@
     </div>
   </div>
 </section>
-<script src="assets/js/skymap.js?v=2.15" defer></script>
+<script src="assets/js/skymap.js?v=2.16" defer></script>
 
 </main>
 <footer class="c-footer">
@@ -171,13 +173,13 @@
     <div class="c-foot-bottom">
       <span>© <span data-year>2026</span> Campbell River Astronomy Club. All rights reserved. Member photographs © their photographers.</span>
       <nav aria-label="Legal"><a href="privacy.html">Privacy</a><a href="cookies.html">Cookies and storage</a><a href="terms.html">Terms of use</a><a href="accessibility.html">Accessibility</a><a href="sitemap.html">Site map</a></nav>
-      <span>Version 2.15, updated December 12, 2026</span>
+      <span>Version 2.16, updated December 12, 2026</span>
       <a class="c-scode" href="about.html#credits"><img src="assets/img/brand/scode-64.png" width="24" height="24" alt="">Powered by SCODE</a>
     </div>
   </div>
 </footer>
 </div>
-<script src="assets/js/astronomy.min.js?v=2.15" defer></script>
-<script src="assets/js/site.js?v=2.15" defer></script>
+<script src="assets/js/astronomy.min.js?v=2.16" defer></script>
+<script src="assets/js/site.js?v=2.16" defer></script>
 </body>
 </html>
