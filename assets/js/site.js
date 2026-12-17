@@ -85,7 +85,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
   initEmbeds(); initForms(); initGallery(); initAccount(); sendQueued();
   if(window.Astronomy){ initTonight(); initSkyEvents(); initScore(); initWeek(); }
-  initWeather(); initAlerts();
+  initWeather(); initAlerts(); initAurora();
   initLive();
 });
 
@@ -1248,6 +1248,91 @@ function initWindMap(dataP){
   }).catch(function(e){ if(window.console) console.warn(e); cap.innerHTML = '<span>The wind map could not be loaded right now.</span>'; });
 }
 
+
+
+/* ---------------- aurora card (Sky Conditions page) ---------------- */
+// Live NOAA SWPC data, explained in plain language for Campbell River (about 55° geomagnetic latitude).
+function swpcRows(d, keys){ if(!Array.isArray(d)) return []; if(Array.isArray(d[0])){ var hd = d[0]; return d.slice(1).map(function(r){ var o = {}; hd.forEach(function(k, i){ o[k] = r[i]; }); return o; }); } return d; }
+function swpcTime(s){ s = String(s || '').replace(' ', 'T'); if(!/Z|[+-]\d\d:?\d\d$/.test(s)) s += 'Z'; return new Date(s); }
+function initAurora(){
+  var box = document.getElementById('aurora'); if(!box || !window.fetch) return;
+  var body = box.querySelector('.au-body'), U = 'https://services.swpc.noaa.gov/products/';
+  var get = function(u){ return fetch(u).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }).catch(function(){ return null; }); };
+  Promise.all([get(U + 'noaa-planetary-k-index.json'), get(U + 'noaa-planetary-k-index-forecast.json'), get(U + 'solar-wind/plasma-2-hour.json'), get(U + 'solar-wind/mag-2-hour.json')]).then(function(r){
+    var kpRows = swpcRows(r[0]), kpNow = null, kpTime = null;
+    for(var i = kpRows.length - 1; i >= 0; i--){ var v = parseFloat(kpRows[i].Kp != null ? kpRows[i].Kp : kpRows[i].kp); if(!isNaN(v)){ kpNow = v; kpTime = swpcTime(kpRows[i].time_tag); break; } }
+    if(kpNow == null) throw new Error('no kp');
+    // forecast: highest Kp in each coming night (6 PM to 6 AM local)
+    var fc = swpcRows(r[1]).map(function(x){ return {t: swpcTime(x.time_tag), kp: parseFloat(x.kp != null ? x.kp : x.Kp)}; }).filter(function(x){ return !isNaN(x.kp); });
+    var nights = [], now = new Date();
+    for(var n = 0; n < 3; n++){
+      var base = new Date(now.getTime() + n * 864e5), ymd = fmt(base, {year:'numeric', month:'2-digit', day:'2-digit'});
+      var tzOff = (function(){ var s = fmt(base, {timeZoneName:'shortOffset'}).match(/GMT([+-]\d+)/); return s ? +s[1] : -8; })();
+      var from = new Date(Date.UTC(+ymd.slice(0,4), +ymd.slice(5,7)-1, +ymd.slice(8,10), 18 - tzOff)); var to = new Date(from.getTime() + 12*36e5);
+      if(n === 0 && now > to){ continue; }
+      var inN = fc.filter(function(x){ return x.t.getTime() + 3*36e5 > from.getTime() && x.t < to; });
+      if(!inN.length) continue;
+      nights.push({label: n === 0 ? 'Tonight' : fmt(from, {weekday:'short'}) + ' night', kp: inN.length ? Math.max.apply(null, inN.map(function(x){ return x.kp; })) : null});
+    }
+    var tonight = nights[0] && nights[0].kp != null ? nights[0].kp : kpNow;
+    var pl = swpcRows(r[2]), mg = swpcRows(r[3]);
+    var last = function(rows, k){ for(var j = rows.length - 1; j >= 0; j--){ var v = parseFloat(rows[j][k]); if(!isNaN(v)) return v; } return null; };
+    var speed = last(pl, 'speed'), dens = last(pl, 'density'), bz = last(mg, 'bz_gsm');
+    var lvl = kpNow >= 9 ? 'Extreme storm' : kpNow >= 8 ? 'Severe storm' : kpNow >= 7 ? 'Strong storm' : kpNow >= 6 ? 'Moderate storm' : kpNow >= 5 ? 'Minor storm' : kpNow >= 4 ? 'Active' : kpNow >= 3 ? 'Unsettled' : 'Quiet';
+    var k = Math.max(kpNow, tonight);
+    var chance = k >= 7 ? ['Excellent', 'Aurora could reach high overhead. Get somewhere dark and look all around.'] : k >= 6 ? ['Very good', 'Bright aurora is likely in the northern sky after dark.'] : k >= 5 ? ['Good', 'Aurora is likely low in the north on a clear, dark night. Cameras will show it best.'] : k >= 4 ? ['Low', 'A faint glow low on the northern horizon is possible from a dark site. A phone camera may pick it up.'] : ['Very low', 'Too quiet for aurora this far south. You usually need Kp 5 or more from Campbell River.'];
+    var g = Math.max(0, Math.min(1, (k - 1.5) / 6)); box.style.setProperty('--g', g.toFixed(2));
+    var R = 58, C = 2 * Math.PI * R;
+    var col = function(v){ return v >= 6 ? '#ff6fb1' : v >= 5 ? '#3ddc84' : v >= 4 ? '#a7e36b' : '#38d6e6'; };
+    var spV = speed == null ? ['–', '', ''] : speed >= 600 ? [Math.round(speed) + ' km/s', 'Very fast. Strong push on Earth’s magnetic field', 'good'] : speed >= 450 ? [Math.round(speed) + ' km/s', 'Faster than usual. Helps', 'good'] : [Math.round(speed) + ' km/s', 'Calm. Storms usually bring 500 or more', ''];
+    var bzV = bz == null ? ['–', '', ''] : bz <= -5 ? ['South ' + Math.abs(bz).toFixed(1), 'Pointing south. This lets energy in', 'good'] : bz < 0 ? ['South ' + Math.abs(bz).toFixed(1), 'Slightly south. A little help', 'meh'] : ['North ' + bz.toFixed(1), 'Pointing north. Keeps the door mostly shut', ''];
+    var dnV = dens == null ? ['–', '', ''] : dens >= 15 ? [dens.toFixed(1) + ' per cm³', 'Dense. Adds to the push', 'good'] : dens >= 5 ? [dens.toFixed(1) + ' per cm³', 'Normal', ''] : [dens.toFixed(1) + ' per cm³', 'Thin', ''];
+    var maxBar = 9;
+    body.innerHTML =
+      '<div><p class="au-k">Northern lights from Campbell River</p><div class="au-top"><div class="au-ring"><svg viewBox="0 0 140 140" role="img" aria-label="Kp index ' + kpNow.toFixed(1) + ' out of 9"><defs><linearGradient id="au-gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ddc84"/><stop offset="1" stop-color="' + (k >= 6 ? '#ff6fb1' : '#38d6e6') + '"/></linearGradient></defs>' +
+        '<circle cx="70" cy="70" r="' + R + '" fill="none" stroke="rgba(61,220,132,.14)" stroke-width="12"/><circle class="au-arc" cx="70" cy="70" r="' + R + '" fill="none" stroke="url(#au-gr)" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + (C * Math.max(.03, kpNow / 9)).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 70 70)"/>' +
+        '<text x="70" y="72" text-anchor="middle" font-size="40" font-weight="300" fill="#fff" font-family="IBM Plex Sans,sans-serif">' + kpNow.toFixed(1).replace('.0', '') + '</text><text x="70" y="95" text-anchor="middle" font-size="12" font-weight="600" fill="#c9f7df" font-family="IBM Plex Sans,sans-serif">Kp of 9</text></svg></div>' +
+        '<div><div class="au-lvl">' + lvl + '</div><p class="au-chance">Chance of seeing it tonight<b>' + chance[0] + '</b></p></div></div>' +
+        '<p class="au-explain">' + chance[1] + '</p>' +
+        '<p class="au-explain" style="font-size:.86rem;color:#c9f7df">The Kp index (0 to 9) measures how disturbed Earth’s magnetic field is. Measured ' + (kpTime ? fmt(kpTime, {weekday:'short', hour:'numeric', minute:'2-digit'}).replace('a.m.','AM').replace('p.m.','PM') : 'recently') + '.</p></div>' +
+      '<div><p class="au-k">What the Sun is sending right now</p><div class="au-minis">' +
+        '<div><span>Solar wind speed</span><b>' + spV[0] + '</b><em class="' + spV[2] + '">' + spV[1] + '</em></div>' +
+        '<div><span>Magnetic direction (Bz)</span><b>' + bzV[0] + '</b><em class="' + bzV[2] + '">' + bzV[1] + '</em></div>' +
+        '<div><span>Solar wind density</span><b>' + dnV[0] + '</b><em class="' + dnV[2] + '">' + dnV[1] + '</em></div></div>' +
+        '<p class="au-explain" style="font-size:.86rem">Aurora needs fast, dense solar wind with its magnetic field pointing <b>south</b>. When all three line up, the Kp climbs, often within an hour.</p>' +
+        (nights.length ? '<p class="au-k" style="margin-top:16px">Highest Kp expected each night</p><div class="au-bars">' + nights.map(function(x){ var v = x.kp == null ? 0 : x.kp; return '<div style="height:' + Math.max(10, v / maxBar * 100) + '%;background:' + col(v) + '"><small>' + (x.kp == null ? '–' : v.toFixed(1).replace('.0','')) + '</small></div>'; }).join('') + '</div><div class="au-bl">' + nights.map(function(x){ return '<span>' + x.label + '</span>'; }).join('') + '</div>' : '') +
+        '<div class="au-foot"><span>Data: NOAA Space Weather Prediction Center</span><a class="btn btn-primary" href="account/">Get aurora alerts by email</a></div></div>';
+    auroraSky(box, g, k);
+  }).catch(function(e){ if(window.console) console.warn(e); body.innerHTML = '<p class="au-load">Aurora data from NOAA could not be loaded right now. Try again in a few minutes.</p>'; });
+}
+function auroraSky(box, g, kp){
+  var cv = box.querySelector('.au-sky'); if(!cv) return; var ctx = cv.getContext('2d'), W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), raf = 0, running = false, t0 = performance.now();
+  var reduce = function(){ return document.documentElement.classList.contains('a11y-motion') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); };
+  var size = function(){ var r = box.getBoundingClientRect(); W = r.width; H = r.height; cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); };
+  var stars = []; for(var i = 0; i < 90; i++) stars.push([Math.random(), Math.random()*0.7, Math.random()*1.1 + .3]);
+  var speed = 0.12 + 0.9*g, height = 0.22 + 0.6*g, bright = 0.12 + 0.55*g, pink = kp >= 6;
+  var frame = function(now){
+    var t = (now - t0) / 1000 * speed; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    var bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#04070b'); bg.addColorStop(1, '#06140f'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#fff'; stars.forEach(function(s){ ctx.globalAlpha = .35; ctx.fillRect(s[0]*W, s[1]*H, s[2], s[2]); }); ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'lighter';
+    for(var x = 0; x < W; x += 3){
+      var u = x / W, n = 0.5 + 0.25*Math.sin(u*9 + t*1.3) + 0.15*Math.sin(u*23 - t*2.1) + 0.1*Math.sin(u*51 + t*3.7);
+      var base = H*(0.98 - 0.08*Math.sin(u*3 + t*.4)), h = H*height*(0.55 + 0.6*n), a = bright*(0.35 + 0.65*n);
+      var gr = ctx.createLinearGradient(0, base, 0, base - h); gr.addColorStop(0, 'rgba(61,220,132,0)'); gr.addColorStop(.12, 'rgba(61,220,132,' + a + ')'); gr.addColorStop(.6, 'rgba(56,214,180,' + (a*.45) + ')'); gr.addColorStop(1, pink ? 'rgba(255,111,177,' + (a*.35) + ')' : 'rgba(56,214,230,0)');
+      ctx.fillStyle = gr; ctx.fillRect(x, base - h, 3, h);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    var shade = ctx.createLinearGradient(0, 0, W, 0); shade.addColorStop(0, 'rgba(4,7,11,.55)'); shade.addColorStop(.6, 'rgba(4,7,11,.25)'); shade.addColorStop(1, 'rgba(4,7,11,.45)'); ctx.fillStyle = shade; ctx.fillRect(0, 0, W, H);
+    if(running) raf = requestAnimationFrame(frame);
+  };
+  var start = function(){ if(running) return; if(reduce()){ size(); frame(t0 + 4000); return; } running = true; raf = requestAnimationFrame(frame); };
+  var stop = function(){ running = false; cancelAnimationFrame(raf); };
+  size(); start();
+  if('IntersectionObserver' in window) new IntersectionObserver(function(es){ if(es[0].isIntersecting && !document.hidden) start(); else stop(); }).observe(box);
+  document.addEventListener('visibilitychange', function(){ if(document.hidden) stop(); else start(); });
+  var rt; window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(size, 150); });
+}
 
 /* ---------------- gallery ---------------- */
 function initGallery(){

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky map | Campbell River Astronomy Club</title>
+<meta name="description" content="An interactive map of tonight’s sky over Campbell River, BC, with about 740 galaxies, clusters and nebulae rated for your eyes, binoculars or telescope, and club members’ photos.">
+<link rel="canonical" href="https://campbell-river-astronomy-club.github.io/sky-map.html">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Campbell River Astronomy Club">
+<meta property="og:title" content="Sky map | Campbell River Astronomy Club">
+<meta property="og:description" content="An interactive map of tonight’s sky over Campbell River, BC, with about 740 galaxies, clusters and nebulae rated for your eyes, binoculars or telescope, and club members’ photos.">
+<meta property="og:url" content="https://campbell-river-astronomy-club.github.io/sky-map.html">
+<meta property="og:image" content="https://campbell-river-astronomy-club.github.io/assets/img/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/brand/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/img/brand/favicon-48.png">
+<link rel="apple-touch-icon" href="assets/img/brand/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="stylesheet" href="assets/css/fonts.css?v=2.14">
+<link rel="stylesheet" href="assets/css/chrome.css?v=2.14">
+<link rel="stylesheet" href="assets/css/site.css?v=2.14">
+
+<script>try{var p=JSON.parse(localStorage.getItem('crac-a11y')||'{}'),h=document.documentElement;if(p.text==='lg')h.classList.add('a11y-text-lg');if(p.text==='xl')h.classList.add('a11y-text-xl');if(p.contrast)h.classList.add('a11y-contrast');else if(p.dark)h.classList.add('a11y-dark');if(p.night||localStorage.getItem('ingress-night')==='1')h.classList.add('night');if(p.motion)h.classList.add('a11y-motion');if(p.font)h.classList.add('a11y-font');if(p.links)h.classList.add('a11y-links');if(sessionStorage.getItem('scode-splash')==='1')h.classList.add('no-splash');}catch(e){}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="scg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6fb1"/><stop offset="0.5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#3b82f6"/></linearGradient>
+    <radialGradient id="scgl" cx="0.35" cy="0.25" r="0.6"><stop offset="0" stop-color="#fff" stop-opacity="0.75"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="2.2" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/></filter>
+    <filter id="nightred" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.45 0.45 0.15 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/></filter>
+  </defs>
+  <symbol id="scode-logo" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="46" fill="url(#scg)"/><circle cx="50" cy="50" r="46" fill="url(#scgl)"/>
+    <circle cx="50" cy="50" r="45" fill="none" stroke="#fff" stroke-opacity="0.45" stroke-width="1.5"/>
+    <g filter="url(#goo)"><text x="50" y="64" text-anchor="middle" font-family="Arial Rounded MT Bold, Helvetica, Arial, sans-serif" font-weight="800" font-size="40" letter-spacing="-5" fill="#fff">SC</text></g>
+  </symbol>
+</svg>
+
+<div class="c-a11y" id="c-a11y" role="dialog" aria-modal="false" aria-labelledby="c-a11y-title">
+  <h2 id="c-a11y-title">Accessibility settings</h2>
+  <p>Adjust how this site looks. Your choices are saved in this browser only.</p>
+  <fieldset><legend>Text size</legend>
+    <div class="c-seg"><button type="button" data-text="base">Default</button><button type="button" data-text="lg">Large</button><button type="button" data-text="xl">Larger</button></div>
+  </fieldset>
+  <button class="c-toggle" type="button" data-pref="contrast" aria-pressed="false"><span class="c-sw" aria-hidden="true"></span><span><b>High contrast</b><small>Black text, stronger outlines and underlined links.</small></span></button>
+  <button class="c-toggle" type="button" data-pref="dark" aria-pressed="false"><span class="c-sw" aria-hidden="true"></span><span><b>Dark mode</b><small>Light text on a dark background.</small></span></button>
+  <button class="c-toggle" type="button" data-pref="night" aria-pressed="false"><span class="c-sw" aria-hidden="true"></span><span><b>Red light mode</b><small>Turns the whole site red on black, so your eyes stay adapted to the dark at the telescope.</small></span></button>
+  <button class="c-toggle" type="button" data-pref="font" aria-pressed="false"><span class="c-sw" aria-hidden="true"></span><span><b>Easier-to-read font</b><small>Switches to Atkinson Hyperlegible, designed for low-vision readers.</small></span></button>
+  <button class="c-toggle" type="button" data-pref="links" aria-pressed="false"><span class="c-sw" aria-hidden="true"></span><span><b>Underline all links</b><small>Makes every link stand out without relying on colour.</small></span></button>
+  <button class="c-toggle" type="button" data-pref="motion" aria-pressed="false"><span class="c-sw" aria-hidden="true"></span><span><b>Reduce motion</b><small>Stops animations and smooth scrolling.</small></span></button>
+  <div class="c-a11y-foot"><a href="accessibility.html">Accessibility statement</a><span><button type="button" id="c-a11y-reset">Reset</button> <button type="button" id="c-a11y-close" aria-label="Close accessibility settings">Close</button></span></div>
+</div>
+<div class="page">
+<a class="c-skip" href="#main">Skip to main content</a>
+<header class="c-header">
+  <div class="c-wrap">
+    <a class="c-brand" href="index.html" aria-label="Campbell River Astronomy Club home">
+      <img src="assets/img/brand/crac-logo-96.png" width="46" height="46" alt="">
+      <span><b>Campbell River Astronomy Club</b><small>Vancouver Island, British Columbia</small></span>
+    </a>
+    <nav class="c-nav" id="c-nav" aria-label="Main"><a href="events.html">Events</a><a href="conditions.html" class="c-section">Sky Conditions</a><a href="join.html">Join</a><a href="gallery.html">Gallery</a><a href="publications.html">Publications</a><a href="ingress/">Research</a><a href="about.html">About</a></nav>
+    <div class="c-tools">
+      <button class="c-iconbtn" id="c-a11y-btn" type="button" aria-expanded="false" aria-controls="c-a11y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="6.6" r="1.4" fill="currentColor" stroke="none"/><path d="M7 9.5l5 1 5-1M12 10.5v4M12 14.5l-2.6 4.2M12 14.5l2.6 4.2"/></svg><span class="c-a11y-label">Accessibility</span></button>
+      <a class="c-iconbtn c-acct" href="account/" aria-label="Member sign in" title="Member sign in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="c-acct-label">Sign in</span></a>
+      <a class="c-join" href="join.html#membership">Join free</a>
+      <button class="c-iconbtn c-menu-btn" id="c-menu-btn" type="button" aria-expanded="false" aria-controls="c-nav" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<nav class="sky-tabs" aria-label="Sky pages"><div class="c-wrap"><a href="conditions.html">Sky conditions</a><a href="sky-map.html" aria-current="page">Sky map</a><a href="sky-this-week.html">This week’s sky</a></div></nav>
+<section class="sm-sec" aria-labelledby="sm-h">
+  <div class="c-wrap sm-head">
+    <h1 id="sm-h">Tonight’s sky map</h1>
+    <p>The sky over Campbell River, calculated in your browser. Drag to look around, pinch or scroll to zoom, and tap any object for details.</p>
+  </div>
+  <div class="c-wrap sm-wrap">
+    <div class="sm" id="skymap">
+      <canvas tabindex="0" aria-label="Interactive map of the sky over Campbell River. Drag or use the arrow keys to look around, pinch, scroll or use plus and minus to zoom, and tap an object for details. The same objects are listed below the map."></canvas>
+      <p class="sm-load">Loading the sky…</p>
+      <div class="sm-top">
+        <div class="sm-time"><button type="button" data-act="back" aria-label="One hour earlier">‹</button><b aria-live="polite">…</b><button type="button" data-act="fwd" aria-label="One hour later">›</button><button type="button" class="sm-now" data-act="now">Now</button></div>
+        <span class="sm-dir"></span>
+      </div>
+      <div class="sm-side" role="group" aria-label="View">
+        <button type="button" data-dir="0">N</button><button type="button" data-dir="90">E</button><button type="button" data-dir="180">S</button><button type="button" data-dir="270">W</button><button type="button" data-act="up" aria-label="Look straight up">Up</button>
+        <button type="button" data-act="zin" aria-label="Zoom in">+</button><button type="button" data-act="zout" aria-label="Zoom out">−</button>
+      </div>
+      <p class="sm-day" hidden>It is still light out. The map shows where everything is; most of it appears once the sky gets dark.</p>
+      <div class="sm-dock">
+        <div class="sm-kit" role="group" aria-label="Your equipment"></div>
+        <button type="button" class="sm-bestbtn"><span>Best for your equipment tonight</span><span class="sm-count"></span></button>
+      </div>
+      <aside class="sm-sheet" hidden aria-labelledby="sm-sh-h"></aside>
+    </div>
+  </div>
+</section>
+
+<section class="sec sm-bestsec" id="sm-best-sec" aria-labelledby="sm-best-h">
+  <div class="c-wrap">
+    <span class="t-label">Tonight’s targets</span>
+    <h2 class="t-h2" id="sm-best-h">Best for binoculars tonight</h2>
+    <p class="t-lede" id="sm-best-sub">Calculating…</p>
+    <div class="sm-kit sm-kit-light mt-3" role="group" aria-label="Your equipment"></div>
+    <ol class="sm-best mt-3" id="sm-best"></ol>
+  </div>
+</section>
+
+<section class="sec gray" aria-labelledby="sm-key-h">
+  <div class="c-wrap grid-2 split-b top">
+    <div>
+      <span class="t-label">Map key</span>
+      <h2 class="t-h2" id="sm-key-h">What the symbols mean</h2>
+      <p class="t-lede">Blue symbols suit the equipment you picked tonight. Orange symbols are there but harder to see with it.</p>
+      <ul class="sm-legend mt-3"><li><span class="sm-sym" data-sym="g"></span><span><b>Galaxy</b>Billions of stars, far beyond our own galaxy</span></li><li><span class="sm-sym" data-sym="gc"></span><span><b>Globular cluster</b>A tight ball of very old stars</span></li><li><span class="sm-sym" data-sym="oc"></span><span><b>Open cluster</b>A loose family of young stars</span></li><li><span class="sm-sym" data-sym="bn"></span><span><b>Bright nebula</b>A glowing cloud of gas</span></li><li><span class="sm-sym" data-sym="pn"></span><span><b>Planetary nebula</b>A shell of gas from a dying star</span></li><li><span class="sm-sym" data-sym="snr"></span><span><b>Supernova remnant</b>Debris of an exploded star</span></li><li><span class="sm-sym" data-sym="ds"></span><span><b>Double star</b>Two stars close together</span></li><li><span class="sm-sym" data-sym="as"></span><span><b>Asterism</b>A star pattern that is not a constellation</span></li><li><span class="sm-sym" data-sym="pl"></span><span><b>Planet</b>A world in our solar system</span></li><li><span class="sm-sym" data-sym="dn"></span><span><b>Dark nebula</b>Dust that blocks the light behind it</span></li></ul>
+    </div>
+    <div>
+      <span class="t-label">Using the map</span>
+      <h2 class="t-h3">Tips</h2>
+      <ul class="t-list">
+        <li>During the day, the map opens at the start of tonight’s darkness. Use the arrows by the time to step forward or back an hour, and <b>Now</b> to return.</li>
+        <li>N, E, S and W turn you to face that direction. <b>Up</b> looks straight overhead.</li>
+        <li>The ratings are a guide for a dark site. From town, or with the Moon up, faint galaxies and nebulae are much harder.</li>
+        <li>No club photo of something yet? Take one and <a href="gallery.html#competition">send it in</a>.</li>
+      </ul>
+      <p class="t-meta mt-3">Star, constellation, Milky Way and deep-sky data from <a href="https://github.com/ofrohn/d3-celestial" rel="noopener">d3-celestial</a> by Olaf Frohn (BSD licence), compiled from the Hipparcos, Saguaro Astronomy Club, SEDS Messier and IAU catalogues. Positions of the Sun, Moon and planets from <a href="https://github.com/cosinekitty/astronomy" rel="noopener">Astronomy Engine</a>. Photos by club members.</p>
+    </div>
+  </div>
+</section>
+<script src="assets/js/skymap.js?v=2.14" defer></script>
+
+</main>
+<footer class="c-footer">
+  <div class="c-wrap">
+    <div class="c-foot-top">
+      <div class="c-foot-brand">
+        <img src="assets/img/brand/crac-logo-192.png" width="88" height="88" alt="Campbell River Astronomy Club logo">
+        <p>A free, volunteer-run community astronomy club making the night sky accessible to everyone on the North Island.</p>
+        <a href="mailto:campbellriverastronomyclub@gmail.com">campbellriverastronomyclub@gmail.com</a>
+      </div>
+      <div class="c-foot-col"><h2>Explore</h2><ul>
+        <li><a href="events.html">Events and sky calendar</a></li>
+        <li><a href="conditions.html">Sky conditions</a></li>
+        <li><a href="sky-map.html">Tonight’s sky map</a></li>
+        <li><a href="sky-this-week.html">This week’s sky</a></li>
+        <li><a href="gallery.html">Photo gallery</a></li>
+        <li><a href="publications.html">Magazine and newsletter</a></li>
+        <li><a href="ingress/">Project Ingress</a></li>
+      </ul></div>
+      <div class="c-foot-col"><h2>Get involved</h2><ul>
+        <li><a href="join.html#membership">Become a member</a></li>
+        <li><a href="account/">Member sign in</a></li>
+        <li><a href="index.html#facebook">Join our Facebook group</a></li>
+        <li><a href="join.html#telescopes">Borrow a telescope</a></li>
+        <li><a href="gallery.html#submit">Submit a photo</a></li>
+        <li><a href="ingress/roles.html">Research team roles</a></li>
+      </ul></div>
+      <div class="c-foot-col"><h2>The club</h2><ul>
+        <li><a href="about.html">About us</a></li>
+        <li><a href="about.html#contact">Contact</a></li>
+        <li><a href="about.html#partners">Partners and supporters</a></li>
+        <li><a href="accessibility.html">Accessibility</a></li>
+      </ul></div>
+    </div>
+    <p class="c-land">The Campbell River Astronomy Club gathers and observes on the unceded traditional territory of the Liǧʷiłdax̌ʷ people, including the Wei Wai Kum and We Wai Kai Nations. We are grateful to share these skies.</p>
+    <div class="c-foot-bottom">
+      <span>© <span data-year>2026</span> Campbell River Astronomy Club. All rights reserved. Member photographs © their photographers.</span>
+      <nav aria-label="Legal"><a href="privacy.html">Privacy</a><a href="cookies.html">Cookies and storage</a><a href="terms.html">Terms of use</a><a href="accessibility.html">Accessibility</a><a href="sitemap.html">Site map</a></nav>
+      <span>Version 2.14, updated December 12, 2026</span>
+      <a class="c-scode" href="about.html#credits"><img src="assets/img/brand/scode-64.png" width="24" height="24" alt="">Powered by SCODE</a>
+    </div>
+  </div>
+</footer>
+</div>
+<script src="assets/js/astronomy.min.js?v=2.14" defer></script>
+<script src="assets/js/site.js?v=2.14" defer></script>
+</body>
+</html>
