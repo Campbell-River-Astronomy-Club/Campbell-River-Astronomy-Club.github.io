@@ -85,7 +85,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
   initEmbeds(); initForms(); initGallery(); initAccount(); sendQueued();
   if(window.Astronomy){ initTonight(); initSkyEvents(); initScore(); initWeek(); }
-  initNightForecast(); initAlerts();
+  initWeather(); initAlerts();
   initLive();
 });
 
@@ -925,83 +925,324 @@ function initAlerts(){
 /* ---------------- night forecast charts (v2.10) ----------------
    48 hours of Environment Canada model data, drawn as small synchronized charts
    with night shading and a shared hover read-out. */
-function initNightForecast(){
-  var box = document.getElementById('night-fc'); if(!box) return;
+/* ---------------- weather for observers (Sky Conditions page) ---------------- */
+// Current conditions, a live wind map, one chart card with a switch between
+// temperature, cloud, rain, wind and humidity, and rain totals.
+// Data: Environment Canada models through Open-Meteo. Coastline: Natural Earth.
+var WX_ICONS = {
+  sun:'<circle cx="12" cy="12" r="4.2" fill="#ffd257"/><g stroke="#ffd257" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></g>',
+  moon:'<path d="M15.5 3.5a8.5 8.5 0 1 0 5 13.9A7 7 0 0 1 15.5 3.5z" fill="#e8ecf4"/>',
+  cloud:'<path d="M7 18.5h10.2a4.1 4.1 0 0 0 .5-8.2 5.6 5.6 0 0 0-10.8 1.3A3.5 3.5 0 0 0 7 18.5z" fill="#dfe5ee"/>',
+  sunCloud:'<circle cx="8.5" cy="8.5" r="3.4" fill="#ffd257"/><g stroke="#ffd257" stroke-width="1.5" stroke-linecap="round"><path d="M8.5 2.3v1.6M2.3 8.5h1.6M4.1 4.1l1.1 1.1M12.9 4.1l-1.1 1.1"/></g><path d="M8.5 20h9.4a3.7 3.7 0 0 0 .4-7.4 5 5 0 0 0-9.6 1.2A3.1 3.1 0 0 0 8.5 20z" fill="#dfe5ee"/>',
+  moonCloud:'<path d="M11.8 2.8a6 6 0 1 0 3.6 9.8 5 5 0 0 1-3.6-9.8z" fill="#e8ecf4"/><path d="M8.5 20h9.4a3.7 3.7 0 0 0 .4-7.4 5 5 0 0 0-9.6 1.2A3.1 3.1 0 0 0 8.5 20z" fill="#cfd6e1"/>',
+  rain:'<path d="M7 14.5h10.2a4.1 4.1 0 0 0 .5-8.2 5.6 5.6 0 0 0-10.8 1.3A3.5 3.5 0 0 0 7 14.5z" fill="#dfe5ee"/><g stroke="#5fc4ff" stroke-width="1.8" stroke-linecap="round"><path d="M8.5 17.2l-1 2.6M12.5 17.2l-1 2.6M16.5 17.2l-1 2.6"/></g>',
+  snow:'<path d="M7 14.5h10.2a4.1 4.1 0 0 0 .5-8.2 5.6 5.6 0 0 0-10.8 1.3A3.5 3.5 0 0 0 7 14.5z" fill="#dfe5ee"/><g fill="#ffffff"><circle cx="8.5" cy="18.4" r="1.2"/><circle cx="12.5" cy="20" r="1.2"/><circle cx="16.5" cy="18.4" r="1.2"/></g>',
+  fog:'<path d="M7 12.5h10.2a4.1 4.1 0 0 0 .5-8.2 5.6 5.6 0 0 0-10.8 1.3A3.5 3.5 0 0 0 7 12.5z" fill="#cfd6e1"/><g stroke="#cfd6e1" stroke-width="1.8" stroke-linecap="round"><path d="M5 16h14M7 19.5h10"/></g>',
+  storm:'<path d="M7 13.5h10.2a4.1 4.1 0 0 0 .5-8.2 5.6 5.6 0 0 0-10.8 1.3A3.5 3.5 0 0 0 7 13.5z" fill="#cfd6e1"/><path d="M12.8 13.5 10 18h2.6l-1.4 4.2L15.4 16h-2.7l1.6-2.5z" fill="#ffd257"/>'
+};
+function wxIcon(code, cloud, day, size){
+  var sc = skyScene(code, cloud, day), k;
+  if(sc.storm) k = 'storm'; else if(sc.k === 'rain') k = 'rain'; else if(sc.k === 'snow') k = 'snow'; else if(sc.k === 'fog') k = 'fog';
+  else if(sc.k === 'cloudy') k = 'cloud'; else if(sc.k === 'partly') k = day ? 'sunCloud' : 'moonCloud'; else k = day ? 'sun' : 'moon';
+  return '<svg class="wx-ic" viewBox="0 0 24 24" width="' + (size || 24) + '" height="' + (size || 24) + '" aria-hidden="true">' + WX_ICONS[k] + '</svg>';
+}
+function compass(deg){ return ['N','NE','E','SE','S','SW','W','NW'][Math.round(((deg % 360) + 360) % 360 / 45) % 8]; }
+function wxCache(key, mins, url){
+  try{ var c = JSON.parse(sessionStorage.getItem(key) || 'null'); if(c && Date.now() - c.t < mins*60000) return Promise.resolve(c.d); }catch(e){}
+  return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function(d){
+    try{ sessionStorage.setItem(key, JSON.stringify({t:Date.now(), d:d})); }catch(e){}
+    return d;
+  });
+}
+function initWeather(){
+  if(!document.getElementById('wx-chart') || !window.fetch) return;
   var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON +
-    '&hourly=cloud_cover_low,cloud_cover_mid,cloud_cover_high,temperature_2m,dew_point_2m,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,precipitation_probability,precipitation' +
-    '&timezone=' + encodeURIComponent(TZ) + '&forecast_hours=48&past_hours=0' + MODELS;
-  fetch(url).then(function(r){ return r.json(); }).then(function(d){
+    '&current=temperature_2m,apparent_temperature,weather_code,cloud_cover,is_day,wind_speed_10m,wind_gusts_10m,wind_direction_10m,relative_humidity_2m,dew_point_2m' +
+    '&hourly=temperature_2m,apparent_temperature,dew_point_2m,relative_humidity_2m,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_10m,wind_gusts_10m,precipitation_probability,precipitation,weather_code,is_day' +
+    '&timezone=' + encodeURIComponent(TZ) + '&past_hours=24&forecast_hours=48' + MODELS;
+  var dataP = wxCache('crac-wx', 10, url);
+  initWindMap(dataP);
+  dataP.then(function(d){
     var h = d.hourly, off = (d.utc_offset_seconds || 0) * 1000, A = window.Astronomy, obs = A ? new A.Observer(LAT, LON, ELEV) : null;
-    var rows = h.time.map(function(s, i){
+    var num = function(a, i){ return a && a[i] != null ? a[i] : null; };
+    var all = h.time.map(function(s, i){
       var t = new Date(Date.UTC(+s.slice(0,4), +s.slice(5,7)-1, +s.slice(8,10), +s.slice(11,13)) - off);
-      return {t:t, low:h.cloud_cover_low[i], mid:h.cloud_cover_mid[i], high:h.cloud_cover_high[i], temp:h.temperature_2m[i], dew:h.dew_point_2m[i],
-        rh:h.relative_humidity_2m[i], wind:h.wind_speed_10m[i], gust:h.wind_gusts_10m[i], rain:rainChance(h, i), mm:h.precipitation ? h.precipitation[i] : null,
-        night: obs ? bodyAlt(A.Body.Sun, t, obs) < -6 : false};
-    }).filter(function(r){ return r.t.getTime() > Date.now() - 36e5; }).slice(0, 48);
+      return {t:t, temp:num(h.temperature_2m, i), feel:num(h.apparent_temperature, i), dew:num(h.dew_point_2m, i), rh:num(h.relative_humidity_2m, i),
+        cloud:num(h.cloud_cover, i), low:num(h.cloud_cover_low, i), mid:num(h.cloud_cover_mid, i), high:num(h.cloud_cover_high, i),
+        wind:num(h.wind_speed_10m, i), gust:num(h.wind_gusts_10m, i), rain:rainChance(h, i), mm:num(h.precipitation, i) || 0,
+        code:num(h.weather_code, i) != null ? h.weather_code[i] : ((h.precipitation && h.precipitation[i] > 0.2) ? 61 : (h.cloud_cover[i] >= 85 ? 3 : h.cloud_cover[i] >= 40 ? 2 : 0)), day:h.is_day ? h.is_day[i] === 1 : true, night: obs ? bodyAlt(A.Body.Sun, t, obs) < -6 : false};
+    });
+    var now = Date.now();
+    var past24 = all.filter(function(r){ return r.t.getTime() <= now && r.t.getTime() > now - 864e5; });
+    var next24 = all.filter(function(r){ return r.t.getTime() > now && r.t.getTime() <= now + 864e5; });
+    var rows = all.filter(function(r){ return r.t.getTime() > now - 12*36e5; }).slice(0, 48);
     if(!rows.length) throw new Error('no data');
-    var charts = [
-      {id:'cloud', title:'Cloud by height', unit:'%', min:0, max:100, note:'Low cloud blocks everything. Thin high cloud only dims faint objects.',
-        series:[['low','Low','#0a7489'],['mid','Middle','#6f8fd8'],['high','High','#a9b4c0']]},
-      {id:'dew', title:'Temperature and dew point', unit:'°C', note:'When the two lines meet, dew forms on telescopes. Shaded hours carry a high dew risk.',
-        series:[['temp','Temperature','#e0802b'],['dew','Dew point','#0a7489']], dew:true},
-      {id:'wind', title:'Wind and gusts', unit:' km/h', min:0, note:'Above about 25 km/h, telescopes shake and long exposures blur.',
-        series:[['wind','Wind','#0a7489'],['gust','Gusts','#a9b4c0']]},
-      {id:'rain', title:'Chance of rain', unit:'%', min:0, max:100, bars:'rain', note:'From Environment Canada’s forecast models.',
-        series:[['rain','Chance of rain','#4f7fd1']]},
-      {id:'rh', title:'Humidity', unit:'%', min:0, max:100, note:'High humidity softens the view and speeds up dew.',
-        series:[['rh','Humidity','#7a6bd1']]}
-    ];
-    box.innerHTML = charts.map(function(c){
-      return '<figure class="nf-chart" data-id="' + c.id + '"><figcaption><b>' + c.title + '</b><span class="nf-legend">' +
-        c.series.map(function(s){ return '<i style="--k:' + s[2] + '"></i>' + s[1]; }).join('') + '</span></figcaption>' +
-        '<div class="nf-plot" role="img" aria-label="' + c.title + ' for the next 48 hours"></div><p class="nf-note">' + c.note + '</p></figure>';
-    }).join('') +
-      '<details class="nf-table"><summary>Show the numbers as a table</summary><div class="tbl-wrap"><table><thead><tr><th scope="col">Time</th><th scope="col">Low / mid / high cloud</th><th scope="col">Temp</th><th scope="col">Dew point</th><th scope="col">Wind (gusts)</th><th scope="col">Rain</th><th scope="col">Humidity</th></tr></thead><tbody>' +
-      rows.map(function(r){ return '<tr' + (r.night ? ' class="is-night"' : '') + '><td>' + fmt(r.t, {weekday:'short', hour:'numeric'}) + '</td><td>' + r.low + ' / ' + r.mid + ' / ' + r.high + '%</td><td>' + Math.round(r.temp) + '°</td><td>' + Math.round(r.dew) + '°</td><td>' + Math.round(r.wind) + ' (' + Math.round(r.gust) + ') km/h</td><td>' + r.rain + '%</td><td>' + r.rh + '%</td></tr>'; }).join('') +
-      '</tbody></table></div></details>';
-    var draw = function(){
-      $$('.nf-chart', box).forEach(function(fig){
-        var c = charts.filter(function(x){ return x.id === fig.dataset.id; })[0], plot = fig.querySelector('.nf-plot');
-        var W = plot.clientWidth || 600, H = W < 560 ? 150 : 170, L = 34, R = 8, T = 10, B = 24, n = rows.length;
-        var vals = []; c.series.forEach(function(s){ rows.forEach(function(r){ vals.push(r[s[0]]); }); });
-        var lo = c.min != null ? c.min : Math.floor(Math.min.apply(null, vals) - 1), hi = c.max != null ? c.max : Math.ceil(Math.max.apply(null, vals) + 1);
-        if(hi - lo < 4){ hi += 2; lo -= 2; }
-        var X = function(i){ return L + (W - L - R) * (i + .5) / n; }, Y = function(v){ return T + (H - T - B) * (1 - (v - lo) / (hi - lo)); };
-        var bw = (W - L - R) / n, svg = '';
-        // night shading
-        var runs = function(test, cls){ var s = -1; for(var i = 0; i <= n; i++){ var on = i < n && test(rows[i]); if(on && s < 0) s = i; if(!on && s >= 0){ svg += '<rect x="' + (L + bw*s).toFixed(1) + '" y="' + T + '" width="' + (bw*(i-s)).toFixed(1) + '" height="' + (H-T-B) + '" class="' + cls + '"/>'; s = -1; } } };
-        runs(function(r){ return r.night; }, 'nf-night');
-        if(c.dew) runs(function(r){ return r.temp - r.dew < 2; }, 'nf-dew');
-        // grid and y labels
-        [0, .5, 1].forEach(function(f){ var v = lo + (hi - lo) * f, y = Y(v); svg += '<line x1="' + L + '" x2="' + (W-R) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" class="nf-grid"/><text x="' + (L-6) + '" y="' + (y+4).toFixed(1) + '" class="nf-y">' + Math.round(v) + '</text>'; });
-        // x labels every 6 hours
-        rows.forEach(function(r, i){ var hh = Number(fmt(r.t, {hour:'numeric', hourCycle:'h23'})) % 24; if(hh % 6 === 0) svg += '<text x="' + X(i).toFixed(1) + '" y="' + (H-6) + '" class="nf-x">' + (hh === 0 ? fmt(r.t, {weekday:'short'}) : hh === 12 ? '12p' : hh < 12 ? hh + 'a' : (hh-12) + 'p') + '</text>'; });
-        if(c.bars){ rows.forEach(function(r, i){ var v = r[c.bars], y = Y(v); svg += '<rect x="' + (X(i) - bw*.32).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + (bw*.64).toFixed(1) + '" height="' + Math.max(0, Y(lo) - y).toFixed(1) + '" rx="2" fill="' + c.series[0][2] + '"/>'; }); }
-        else c.series.forEach(function(s){
-          var pts = rows.map(function(r, i){ return X(i).toFixed(1) + ',' + Y(r[s[0]]).toFixed(1); }).join(' ');
-          svg += '<polyline points="' + pts + '" fill="none" stroke="' + s[2] + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
-        });
-        svg += '<line class="nf-cross" x1="0" x2="0" y1="' + T + '" y2="' + (H-B) + '" visibility="hidden"/>';
-        plot.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '">' + svg + '</svg><div class="nf-tip" hidden></div>';
-        var tip = plot.querySelector('.nf-tip');
-        var move = function(e){
-          var rect = plot.getBoundingClientRect(), x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left, i = Math.max(0, Math.min(n-1, Math.floor((x / rect.width * W - L) / bw)));
-          $$('.nf-plot', box).forEach(function(p){
-            var cr = p.querySelector('.nf-cross'), pw = p.clientWidth || W; if(!cr) return;
-            var px = L + (pw - L - R) * (i + .5) / n; cr.setAttribute('x1', px); cr.setAttribute('x2', px); cr.setAttribute('visibility', 'visible');
-          });
-          var r = rows[i];
-          tip.innerHTML = '<b>' + fmt(r.t, {weekday:'short', hour:'numeric'}) + '</b>' + c.series.map(function(s){ return '<span><i style="--k:' + s[2] + '"></i>' + s[1] + ' ' + Math.round(r[s[0]]) + c.unit + '</span>'; }).join('');
-          tip.hidden = false; tip.style.left = Math.min(rect.width - 150, Math.max(0, x - 70)) + 'px';
-        };
-        var leave = function(){ tip.hidden = true; $$('.nf-cross', box).forEach(function(cr){ cr.setAttribute('visibility', 'hidden'); }); };
-        plot.addEventListener('mousemove', move); plot.addEventListener('touchmove', move, {passive:true}); plot.addEventListener('mouseleave', leave); plot.addEventListener('touchend', leave);
-      });
+    var c = d.current || {};
+    var closest = all.reduce(function(b, r){ return Math.abs(r.t.getTime() - now) < Math.abs(b.t.getTime() - now) ? r : b; }, all[0]);
+    if(c.weather_code == null) c.weather_code = closest.code;
+    if(c.cloud_cover == null) c.cloud_cover = closest.cloud;
+    if(c.is_day == null) c.is_day = closest.day ? 1 : 0;
+    var curT = c.temperature_2m != null ? c.temperature_2m : rows[0].temp;
+    var day24 = all.filter(function(r){ return Math.abs(r.t.getTime() - now) <= 12*36e5; });
+    var hiT = Math.max.apply(null, day24.map(function(r){ return r.temp; })), loT = Math.min.apply(null, day24.map(function(r){ return r.temp; }));
+    var sc = skyScene(c.weather_code, c.cloud_cover, c.is_day === 1);
+
+    /* ----- now card ----- */
+    var nowBox = document.getElementById('wx-now');
+    if(nowBox){
+      nowBox.classList.add('sky-on', 'sky-' + sc.k, c.is_day === 1 ? 'sky-day' : 'sky-night');
+      nowBox.querySelector('.wx-now-body').innerHTML =
+        '<p class="wx-place">Campbell River</p>' +
+        '<div class="wx-temp"><span>' + Math.round(curT) + '°</span>' + wxIcon(c.weather_code, c.cloud_cover, c.is_day === 1, 56) + '</div>' +
+        '<p class="wx-cond">' + sc.label + '</p>' +
+        '<p class="wx-hl">H:' + Math.round(hiT) + '°&nbsp; L:' + Math.round(loT) + '°' + (c.apparent_temperature != null ? '&nbsp; Feels like ' + Math.round(c.apparent_temperature) + '°' : '') + '</p>' +
+        '<dl class="wx-stats">' +
+          '<div><dt>Cloud</dt><dd>' + (c.cloud_cover != null ? c.cloud_cover + '%' : '–') + '</dd></div>' +
+          '<div><dt>Wind</dt><dd>' + (c.wind_speed_10m != null ? compass(c.wind_direction_10m) + ' ' + Math.round(c.wind_speed_10m) + ' km/h' : '–') + '</dd></div>' +
+          '<div><dt>Humidity</dt><dd>' + (c.relative_humidity_2m != null ? c.relative_humidity_2m + '%' : '–') + '</dd></div>' +
+          '<div><dt>Dew point</dt><dd>' + (c.dew_point_2m != null ? Math.round(c.dew_point_2m) + '°' : '–') + '</dd></div>' +
+        '</dl>';
+      var sky = nowBox.querySelector('.tn-sky'); if(sky && !sky.querySelector('canvas')) skyCanvas(sky, sc, c.is_day === 1, c.weather_code);
+    }
+
+    /* ----- rain totals ----- */
+    var tot = document.getElementById('wx-totals');
+    if(tot){
+      var sum = function(a){ return a.reduce(function(s, r){ return s + (r.mm || 0); }, 0); };
+      var mmTxt = function(v){ return v < 0.5 ? (v > 0 ? 'Under 1 mm' : 'None') : Math.round(v) + ' mm'; };
+      var peak = next24.reduce(function(b, r){ return r.rain > b.rain ? r : b; }, {rain:-1});
+      tot.innerHTML =
+        '<div class="wx-card wx-tot"><span class="wx-k">Last 24 hours</span><b>' + mmTxt(sum(past24)) + '</b><span>Rain and melted snow</span></div>' +
+        '<div class="wx-card wx-tot"><span class="wx-k">Next 24 hours</span><b>' + mmTxt(sum(next24)) + '</b><span>Expected rain and melted snow</span></div>' +
+        '<div class="wx-card wx-tot"><span class="wx-k">Highest chance of rain</span><b>' + (peak.rain >= 0 ? Math.round(peak.rain) + '%' : '–') + '</b><span>' + (peak.t ? 'Around ' + tm(peak.t) + ', ' + fmt(peak.t, {weekday:'long'}) : '') + '</span></div>';
+    }
+
+    /* ----- chart card ----- */
+    var card = document.getElementById('wx-chart'); if(!card) return;
+    var V = {
+      temp:{label:'Temperature', unit:'°', series:[['temp','Temperature','#38d6e6',1],['dew','Dew point','#9aa7ff',0]], hl:true, dew:true,
+        alt:{key:'feel', label:'Feels like'}, note:'When temperature and dew point meet, dew forms on telescopes. The bar along the bottom marks hours with a high dew risk.'},
+      cloud:{label:'Cloud', unit:'%', min:0, max:100, series:[['cloud','Total cloud','#cfd8e3',1],['low','Low','#38d6e6',0],['mid','Middle','#9aa7ff',0],['high','High','#ffffff',0]],
+        note:'Low cloud blocks everything. Thin high cloud only dims faint objects.'},
+      rain:{label:'Rain', unit:'%', min:0, max:100, peak:true, series:[['rain','Chance of rain','#5fc4ff',1]], note:'Chance of rain each hour. The chance for a whole day is usually higher than for any single hour.'},
+      wind:{label:'Wind', unit:' km/h', min:0, series:[['wind','Wind','#38d6e6',1],['gust','Gusts','#cfd8e3',0]], peak:'gust', note:'Above about 25 km/h, telescopes shake and long exposures blur.'},
+      rh:{label:'Humidity', unit:'%', min:0, max:100, series:[['rh','Humidity','#9aa7ff',1]], note:'High humidity softens the view and speeds up dew.'}
     };
+    var cur = 'temp', feel = false;
+    try{ var saved = localStorage.getItem('crac-wx-view'); if(V[saved]) cur = saved; }catch(e){}
+    card.innerHTML =
+      '<div class="wx-seg" role="group" aria-label="Choose what the chart shows">' + Object.keys(V).map(function(k){ return '<button type="button" data-k="' + k + '" aria-pressed="' + (k === cur) + '">' + V[k].label + '</button>'; }).join('') + '</div>' +
+      '<div class="wx-head" aria-live="polite"></div>' +
+      '<div class="wx-icons" aria-hidden="true"></div>' +
+      '<div class="wx-plot"></div>' +
+      '<div class="wx-sub" hidden><button type="button" data-f="0" aria-pressed="true">Actual</button><button type="button" data-f="1" aria-pressed="false">Feels like</button></div>' +
+      '<p class="wx-note"></p>' +
+      '<details class="nf-table"><summary>Show the numbers as a table</summary><div class="tbl-wrap"><table><thead><tr><th scope="col">Time</th><th scope="col">Sky</th><th scope="col">Temp (feels)</th><th scope="col">Dew point</th><th scope="col">Cloud low / mid / high</th><th scope="col">Wind (gusts)</th><th scope="col">Rain</th><th scope="col">Humidity</th></tr></thead><tbody>' +
+      rows.map(function(r){ return '<tr' + (r.night ? ' class="is-night"' : '') + (r.t.getTime() <= now ? ' data-past' : '') + '><td>' + fmt(r.t, {weekday:'short', hour:'numeric'}) + '</td><td>' + skyScene(r.code, r.cloud, r.day).label + '</td><td>' + Math.round(r.temp) + '° (' + Math.round(r.feel != null ? r.feel : r.temp) + '°)</td><td>' + Math.round(r.dew) + '°</td><td>' + r.low + ' / ' + r.mid + ' / ' + r.high + '%</td><td>' + Math.round(r.wind) + ' (' + Math.round(r.gust) + ') km/h</td><td>' + Math.round(r.rain) + '% · ' + (Math.round(r.mm*10)/10) + ' mm</td><td>' + r.rh + '%</td></tr>'; }).join('') +
+      '</tbody></table></div></details>';
+    var plot = card.querySelector('.wx-plot'), head = card.querySelector('.wx-head'), icons = card.querySelector('.wx-icons'), sub = card.querySelector('.wx-sub');
+    var n = rows.length, nowI = 0;
+    rows.forEach(function(r, i){ if(r.t.getTime() <= now) nowI = i; });
+    var nowFrac = Math.min(1, Math.max(0, (now - rows[nowI].t.getTime()) / 36e5));
+    var key = function(s){ return s[0] === 'temp' && feel ? 'feel' : s[0]; };
+    var hourLbl = function(t){ var hh = Number(fmt(t, {hour:'numeric', hourCycle:'h23'})) % 24; return hh === 0 ? '12AM' : hh === 12 ? '12PM' : hh < 12 ? hh + 'AM' : (hh-12) + 'PM'; };
+    var draw = function(){
+      var v = V[cur], W = plot.clientWidth || 600, H = W < 560 ? 200 : 240, L = 8, R = 44, T = 18, B = 28;
+      var cw = W - L - R, X = function(i){ return L + cw * i / (n - 1); };
+      var vals = []; v.series.forEach(function(s){ rows.forEach(function(r){ var x = r[key(s)]; if(x != null) vals.push(x); }); });
+      var lo = v.min != null ? v.min : Math.floor(Math.min.apply(null, vals) - 2), hi = v.max != null ? v.max : Math.ceil(Math.max.apply(null, vals) + 2);
+      if(v.min === 0 && v.max == null) hi = Math.max(10, Math.ceil(Math.max.apply(null, vals) / 10) * 10);
+      if(hi - lo < 6){ hi += 3; lo -= 3; }
+      var Y = function(val){ return T + (H - T - B) * (1 - (val - lo) / (hi - lo)); };
+      var nx = X(nowI + nowFrac), svg = '<defs>' +
+        '<pattern id="wx-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="rgba(255,255,255,.07)" stroke-width="3"/></pattern>' +
+        '<linearGradient id="wx-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + v.series[0][2] + '" stop-opacity=".42"/><stop offset="1" stop-color="' + v.series[0][2] + '" stop-opacity=".02"/></linearGradient>' +
+        '<clipPath id="wx-past"><rect x="0" y="0" width="' + nx.toFixed(1) + '" height="' + H + '"/></clipPath>' +
+        '<clipPath id="wx-fut"><rect x="' + nx.toFixed(1) + '" y="0" width="' + (W - nx).toFixed(1) + '" height="' + H + '"/></clipPath></defs>';
+      // dark hours and dew risk
+      var runs = function(test, cls){ var s = -1; for(var i = 0; i <= n; i++){ var on = i < n && test(rows[i]); if(on && s < 0) s = i; if(!on && s >= 0){ var x0 = Math.max(L, X(s) - cw/(n-1)/2), x1 = Math.min(W - R, X(i-1) + cw/(n-1)/2); svg += '<rect x="' + x0.toFixed(1) + '" y="' + T + '" width="' + (x1 - x0).toFixed(1) + '" height="' + (H-T-B) + '" class="' + cls + '"/>'; s = -1; } } };
+      runs(function(r){ return r.night; }, 'wx-night');
+      // grid, right-hand axis
+      var stp = [1,2,5,10,20,25,50].filter(function(x){ return (hi - lo) / x <= 5; })[0] || 50;
+      if(v.max === 100) stp = 25;
+      lo = Math.floor(lo / stp) * stp; hi = Math.ceil(hi / stp) * stp;
+      for(var gv = lo; gv <= hi + 1e-9; gv += stp){ var gy = Y(gv); svg += '<line x1="' + L + '" x2="' + (W-R) + '" y1="' + gy.toFixed(1) + '" y2="' + gy.toFixed(1) + '" class="wx-gl"/><text x="' + (W - R + 8) + '" y="' + (gy + 4).toFixed(1) + '" class="wx-y">' + Math.round(gv) + (v.unit === '%' ? '%' : v.unit === '°' ? '°' : '') + '</text>'; }
+      // hour ticks every 6 hours
+      var every = W < 560 ? 12 : 6;
+      rows.forEach(function(r, i){ var hh = Number(fmt(r.t, {hour:'numeric', hourCycle:'h23'})) % 24; if(hh % every === 0){ svg += '<line x1="' + X(i).toFixed(1) + '" x2="' + X(i).toFixed(1) + '" y1="' + T + '" y2="' + (H-B) + '" class="wx-tick"/><text x="' + X(i).toFixed(1) + '" y="' + (H-8) + '" class="wx-x">' + (hh === 0 ? fmt(r.t, {weekday:'short'}).toUpperCase() : hourLbl(r.t)) + '</text>'; } });
+      if(v.dew){ var ds = -1; for(var di = 0; di <= n; di++){ var on = di < n && rows[di].temp - rows[di].dew < 2; if(on && ds < 0) ds = di; if(!on && ds >= 0){ var dx0 = Math.max(L, X(ds) - cw/(n-1)/2), dx1 = Math.min(W - R, X(di-1) + cw/(n-1)/2); svg += '<rect x="' + dx0.toFixed(1) + '" y="' + (H-B-5) + '" width="' + (dx1 - dx0).toFixed(1) + '" height="5" rx="2" class="wx-dew"/>'; ds = -1; } } }
+      // past hours hatched
+      svg += '<rect x="' + L + '" y="' + T + '" width="' + Math.max(0, nx - L).toFixed(1) + '" height="' + (H-T-B) + '" fill="url(#wx-hatch)"/>';
+      // series: area under the main one, lines for all; dashed and dim before now
+      v.series.slice().reverse().forEach(function(s){
+        var k = key(s), pts = rows.map(function(r, i){ return r[k] == null ? null : [X(i), Y(r[k])]; }).filter(Boolean);
+        if(pts.length < 2) return;
+        var line = 'M' + pts.map(function(p){ return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join('L');
+        if(s[3]) svg += '<path d="' + line + 'L' + pts[pts.length-1][0].toFixed(1) + ',' + Y(lo).toFixed(1) + 'L' + pts[0][0].toFixed(1) + ',' + Y(lo).toFixed(1) + 'Z" fill="url(#wx-fill)"/>';
+        var sw = s[3] ? 3 : 1.6;
+        svg += '<path d="' + line + '" fill="none" stroke="' + s[2] + '" stroke-width="' + sw + '" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5" opacity=".55" clip-path="url(#wx-past)"/>';
+        svg += '<path d="' + line + '" fill="none" stroke="' + s[2] + '" stroke-width="' + sw + '" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#wx-fut)"/>';
+      });
+      // now line and dot
+      var mk = key(v.series[0]), a = rows[nowI][mk], b = rows[Math.min(n-1, nowI+1)][mk], nv = a + (b - a) * nowFrac;
+      svg += '<line x1="' + nx.toFixed(1) + '" x2="' + nx.toFixed(1) + '" y1="' + T + '" y2="' + (H-B) + '" class="wx-now-ln"/>';
+      svg += '<circle cx="' + nx.toFixed(1) + '" cy="' + Y(nv).toFixed(1) + '" r="5.5" fill="#fff" stroke="#0d141c" stroke-width="2.5"/>';
+      // high and low (or peak) in the next 24 hours
+      var fut = []; rows.forEach(function(r, i){ var dt = r.t.getTime() - now; if(dt > 0 && dt <= 864e5 && r[mk] != null) fut.push(i); });
+      var mark = function(i, lbl, above){ var x = X(i), y = Y(rows[i][mk]); svg += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="5" fill="' + v.series[0][2] + '" stroke="#0d141c" stroke-width="2.5"/><text x="' + x.toFixed(1) + '" y="' + (above ? y - 12 : y + 20).toFixed(1) + '" class="wx-hl-t">' + lbl + '</text>'; };
+      if(fut.length){
+        var iMax = fut.reduce(function(m, i){ return rows[i][mk] > rows[m][mk] ? i : m; }, fut[0]);
+        var iMin = fut.reduce(function(m, i){ return rows[i][mk] < rows[m][mk] ? i : m; }, fut[0]);
+        if(v.hl){ mark(iMax, 'H', true); if(iMin !== iMax) mark(iMin, 'L', Y(rows[iMin][mk]) > H - B - 28); }
+        else if(v.peak && rows[iMax][mk] > 0) mark(iMax, 'Peak', true);
+      }
+      svg += '<line class="wx-cross" x1="0" x2="0" y1="' + T + '" y2="' + (H-B) + '" visibility="hidden"/><circle class="wx-cdot" r="4.5" fill="#fff" visibility="hidden"/>';
+      plot.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '" role="img" aria-label="' + v.label + ' for the past 12 hours and next 36 hours. Full numbers are in the table below.">' + svg + '</svg><div class="wx-tip" hidden></div>';
+      // weather icons along the top, lined up with the chart
+      var step = W < 560 ? 6 : 3, ic = '';
+      for(var j = 0; j < n; j += step){ var r = rows[j]; ic += '<span style="left:' + (X(j) / W * 100).toFixed(2) + '%"' + (r.t.getTime() < now - 36e5 ? ' class="past"' : '') + '>' + wxIcon(r.code, r.cloud, r.day, 22) + '</span>'; }
+      icons.innerHTML = ic; icons.style.marginRight = '0';
+      // heading summary
+      var nowRow = rows[nowI], pk = fut.length ? fut.reduce(function(m, i){ return rows[i][mk] > rows[m][mk] ? i : m; }, fut[0]) : nowI;
+      var summ = {
+        temp: '<b>' + Math.round(feel ? (c.apparent_temperature != null ? c.apparent_temperature : nowRow.feel) : curT) + '°</b><span>' + (feel ? 'Feels like now' : 'Now') + ', H:' + Math.round(hiT) + '° L:' + Math.round(loT) + '°</span>',
+        cloud: '<b>' + Math.round(nowRow.cloud) + '%</b><span>Cloud now</span>',
+        rain: '<b>' + Math.round(rows[pk].rain) + '%</b><span>Highest chance in the next 24 hours, around ' + tm(rows[pk].t) + '</span>',
+        wind: '<b>' + Math.round(nowRow.wind) + ' km/h</b><span>Wind now' + (fut.length ? ', gusts to ' + Math.round(rows[fut.reduce(function(m, i){ return rows[i].gust > rows[m].gust ? i : m; }, fut[0])].gust) + ' km/h in the next 24 hours' : '') + '</span>',
+        rh: '<b>' + Math.round(nowRow.rh) + '%</b><span>Humidity now</span>'
+      };
+      head.innerHTML = summ[cur];
+      card.querySelector('.wx-note').innerHTML = '<span class="wx-legend">' + v.series.map(function(s){ return '<span><i style="--k:' + s[2] + '"></i>' + (s[0] === 'temp' && feel ? 'Feels like' : s[1]) + '</span>'; }).join('') + '<span><i class="wx-lg-night"></i>Dark hours</span>' + (v.dew ? '<span><i class="wx-lg-dew"></i>Dew risk</span>' : '') + '</span>' + v.note;
+      sub.hidden = !v.alt;
+      // hover and touch
+      var tip = plot.querySelector('.wx-tip'), cross = plot.querySelector('.wx-cross'), cdot = plot.querySelector('.wx-cdot');
+      var move = function(e){
+        var rect = plot.getBoundingClientRect(), x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left, sx = x / rect.width * W;
+        var i = Math.max(0, Math.min(n-1, Math.round((sx - L) / cw * (n - 1)))), r = rows[i], px = X(i);
+        cross.setAttribute('x1', px); cross.setAttribute('x2', px); cross.setAttribute('visibility', 'visible');
+        if(r[mk] != null){ cdot.setAttribute('cx', px); cdot.setAttribute('cy', Y(r[mk])); cdot.setAttribute('visibility', 'visible'); }
+        tip.innerHTML = '<b>' + fmt(r.t, {weekday:'short', hour:'numeric'}).replace('a.m.','AM').replace('p.m.','PM') + (r.t.getTime() <= now ? ' (past)' : '') + '</b><span class="wx-tip-sky">' + wxIcon(r.code, r.cloud, r.day, 16) + skyScene(r.code, r.cloud, r.day).label + '</span>' +
+          v.series.map(function(s){ var k = key(s); return r[k] == null ? '' : '<span><i style="--k:' + s[2] + '"></i>' + (k === 'feel' ? 'Feels like' : s[1]) + ' ' + Math.round(r[k]) + v.unit + '</span>'; }).join('') +
+          (cur === 'rain' ? '<span>Amount ' + (Math.round(r.mm*10)/10) + ' mm</span>' : '');
+        tip.hidden = false; var tw = tip.offsetWidth || 160; tip.style.left = Math.min(rect.width - tw, Math.max(0, x - tw/2)) + 'px';
+      };
+      var leave = function(){ tip.hidden = true; cross.setAttribute('visibility', 'hidden'); cdot.setAttribute('visibility', 'hidden'); };
+      plot.onmousemove = move; plot.ontouchstart = move; plot.ontouchmove = move; plot.onmouseleave = leave; plot.ontouchend = leave;
+    };
+    $$('.wx-seg button', card).forEach(function(btn){ btn.addEventListener('click', function(){
+      cur = btn.dataset.k; try{ localStorage.setItem('crac-wx-view', cur); }catch(e){}
+      $$('.wx-seg button', card).forEach(function(x){ x.setAttribute('aria-pressed', String(x === btn)); }); draw();
+    }); });
+    $$('.wx-sub button', card).forEach(function(btn){ btn.addEventListener('click', function(){
+      feel = btn.dataset.f === '1'; $$('.wx-sub button', card).forEach(function(x){ x.setAttribute('aria-pressed', String(x === btn)); }); draw();
+    }); });
     draw();
     var rt; window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(draw, 200); });
-  }).catch(function(e){ if(window.console) console.warn(e); box.innerHTML = '<p class="t-small">The forecast could not be loaded right now. Try again in a few minutes.</p>'; });
+  }).catch(function(e){
+    if(window.console) console.warn(e);
+    var cc = document.getElementById('wx-chart'); if(cc) cc.innerHTML = '<p class="t-small">The forecast could not be loaded right now. Try again in a few minutes.</p>';
+    var nb = document.querySelector('#wx-now .wx-now-body'); if(nb) nb.innerHTML = '<p class="wx-place">Campbell River</p><p class="t-small">Current conditions could not be loaded.</p>';
+  });
 }
+
+/* ----- live wind map: particles carried by the current wind field ----- */
+function initWindMap(dataP){
+  var box = document.getElementById('wx-map'); if(!box) return;
+  var cvBase = box.querySelector('.wm-base'), cvFlow = box.querySelector('.wm-flow'), cap = box.querySelector('.wm-cap');
+  var NX = 8, NY = 7;
+  fetch('assets/data/coast.json').then(function(r){ return r.json(); }).then(function(geo){
+    var bb = geo.bbox, W0 = bb[0], S0 = bb[1], E0 = bb[2], N0 = bb[3];
+    var lats = [], lons = [];
+    for(var y = 0; y < NY; y++) for(var x = 0; x < NX; x++){ lats.push((N0 - (N0 - S0) * y / (NY - 1)).toFixed(2)); lons.push((W0 + (E0 - W0) * x / (NX - 1)).toFixed(2)); }
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lats.join(',') + '&longitude=' + lons.join(',') + '&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m' + MODELS;
+    return Promise.all([geo, wxCache('crac-windgrid', 15, url), dataP.catch(function(){ return null; })]);
+  }).then(function(res){
+    var geo = res[0], grid = Array.isArray(res[1]) ? res[1] : [res[1]], here = res[2], bb = geo.bbox;
+    var U = [], Vv = [], S = [];
+    grid.forEach(function(g){ var cc = g.current || {}, sp = cc.wind_speed_10m || 0, dir = (cc.wind_direction_10m || 0) * Math.PI / 180;
+      U.push(-sp * Math.sin(dir)); Vv.push(-sp * Math.cos(dir)); S.push(sp); });
+    if(U.length !== NX * NY) throw new Error('wind grid incomplete');
+    var hc = here && here.current ? here.current : null;
+    var lat0 = (bb[1] + bb[3]) / 2, kx = Math.cos(lat0 * Math.PI / 180), mapW = (bb[2] - bb[0]) * kx, mapH = bb[3] - bb[1];
+    var W = 0, Hh = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), sc = 1, ox = 0, oy = 0;
+    var P = function(lon, lat){ return [ox + (lon - bb[0]) * kx * sc, oy + (bb[3] - lat) * sc]; };
+    var field = function(px, py){ // pixel -> wind (km/h), bilinear
+      var gx = ((px - ox) / (kx * sc)) / (bb[2] - bb[0]) * (NX - 1), gy = ((py - oy) / sc) / (bb[3] - bb[1]) * (NY - 1);
+      if(gx < 0 || gy < 0 || gx > NX - 1 || gy > NY - 1) return null;
+      var x0 = Math.min(NX - 2, Math.floor(gx)), y0 = Math.min(NY - 2, Math.floor(gy)), fx = gx - x0, fy = gy - y0;
+      var at = function(arr, x, y){ return arr[y * NX + x]; };
+      var bl = function(arr){ return at(arr, x0, y0)*(1-fx)*(1-fy) + at(arr, x0+1, y0)*fx*(1-fy) + at(arr, x0, y0+1)*(1-fx)*fy + at(arr, x0+1, y0+1)*fx*fy; };
+      return [bl(U), bl(Vv)];
+    };
+    var places = [['Port Hardy', -127.42, 50.72], ['Tofino', -125.91, 49.15], ['Nanaimo', -123.94, 49.17], ['Victoria', -123.37, 48.43], ['Vancouver', -123.12, 49.28]];
+    var drawBase = function(){
+      var g = cvBase.getContext('2d'); cvBase.width = Math.round(W*dpr); cvBase.height = Math.round(Hh*dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var bg = g.createLinearGradient(0, 0, 0, Hh); bg.addColorStop(0, '#1d4f7c'); bg.addColorStop(1, '#16416a'); g.fillStyle = bg; g.fillRect(0, 0, W, Hh);
+      g.beginPath();
+      geo.land.forEach(function(ring){ ring.forEach(function(pt, i){ var p = P(pt[0], pt[1]); if(i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }); g.closePath(); });
+      g.fillStyle = 'rgba(70,120,165,.55)'; g.fill();
+      g.lineWidth = 1.6; g.strokeStyle = 'rgba(170,215,245,.32)'; g.stroke();
+      g.lineWidth = .8; g.strokeStyle = 'rgba(210,235,255,.5)'; g.stroke();
+      g.font = '600 ' + (W < 420 ? 11 : 12) + 'px "IBM Plex Sans",system-ui,sans-serif'; g.textBaseline = 'middle';
+      var placed = [];
+      places.forEach(function(pl){ var p = P(pl[1], pl[2]); g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(p[0], p[1], 2.6, 0, 6.2832); g.fill();
+        var tw = g.measureText(pl[0]).width, tx = p[0] + 6 + tw > W - 6 ? p[0] - 6 - tw : p[0] + 6; if(p[1] < 8 || p[1] > Hh - 8 || tx < 4) return;
+        var bx = [tx - 4, p[1] - 9, tx + tw + 4, p[1] + 9], cr = P(LON, LAT);
+        if(bx[2] > cr[0] - 60 && bx[0] < cr[0] + 60 && bx[3] > cr[1] - 30 && bx[1] < cr[1] + 52) return;
+        if(placed.some(function(o){ return bx[0] < o[2] && bx[2] > o[0] && bx[1] < o[3] && bx[3] > o[1]; })) return; placed.push(bx);
+        g.fillStyle = 'rgba(235,245,255,.85)'; g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 3; g.fillText(pl[0], tx, p[1]); g.shadowBlur = 0; });
+    };
+    var parts = [], N = 0;
+    var spawn = function(pt){ pt.x = Math.random()*W; pt.y = Math.random()*Hh; pt.age = Math.floor(Math.random()*60); pt.life = 50 + Math.random()*60; return pt; };
+    var setup = function(){
+      var r = box.querySelector('.wm-stage').getBoundingClientRect(); W = Math.max(1, r.width); Hh = Math.max(1, r.height);
+      sc = Math.max(W / mapW, Hh / mapH); ox = (W - mapW * sc) / 2; oy = (Hh - mapH * sc) / 2;
+      var cr = P(LON, LAT); ox += W/2 - cr[0]; oy += Hh/2 - cr[1]; // centre on Campbell River
+      ox = Math.min(0, Math.max(W - mapW*sc, ox)); oy = Math.min(0, Math.max(Hh - mapH*sc, oy));
+      cvFlow.width = Math.round(W*dpr); cvFlow.height = Math.round(Hh*dpr);
+      drawBase();
+      N = Math.round(Math.min(1400, W * Hh / 260)); parts = []; for(var i = 0; i < N; i++) parts.push(spawn({}));
+      var pin = box.querySelector('.wm-pin'), p = P(LON, LAT); pin.style.left = p[0] + 'px'; pin.style.top = p[1] + 'px';
+    };
+    var ctx = cvFlow.getContext('2d');
+    var reduce = function(){ return document.documentElement.classList.contains('a11y-motion') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); };
+    var speed = 0.022; // px per frame per km/h, scaled by map size below
+    var step = function(n){
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.globalCompositeOperation = 'destination-in'; ctx.fillStyle = 'rgba(0,0,0,.93)'; ctx.fillRect(0, 0, W, Hh);
+      ctx.globalCompositeOperation = 'source-over'; ctx.lineCap = 'round';
+      var k = speed * Math.max(.7, Math.min(1.6, W / 520));
+      for(var s = 0; s < (n || 1); s++){
+        ctx.beginPath();
+        for(var i = 0; i < parts.length; i++){
+          var pt = parts[i], f = field(pt.x, pt.y);
+          if(!f || ++pt.age > pt.life){ spawn(pt); pt.age = 0; continue; }
+          var nx = pt.x + f[0]*k, ny = pt.y - f[1]*k;
+          ctx.moveTo(pt.x, pt.y); ctx.lineTo(nx, ny); pt.x = nx; pt.y = ny;
+        }
+        ctx.strokeStyle = 'rgba(215,238,255,.55)'; ctx.lineWidth = 1.1; ctx.stroke();
+      }
+    };
+    var running = false, visible = true, raf = 0;
+    var loop = function(){ if(!running) return; step(1); raf = requestAnimationFrame(loop); };
+    var start = function(){ if(reduce()){ running = false; ctx.clearRect(0, 0, cvFlow.width, cvFlow.height); for(var i = 0; i < 30; i++) step(1); return; } if(!running && visible && !document.hidden){ running = true; raf = requestAnimationFrame(loop); } };
+    var stop = function(){ running = false; cancelAnimationFrame(raf); };
+    setup(); start();
+    if('IntersectionObserver' in window) new IntersectionObserver(function(es){ visible = es[0].isIntersecting; if(visible) start(); else stop(); }).observe(box);
+    document.addEventListener('visibilitychange', function(){ if(document.hidden) stop(); else start(); });
+    var rt; window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(function(){ stop(); setup(); start(); }, 200); });
+    // caption and pin
+    var crW = field(P(LON, LAT)[0], P(LON, LAT)[1]);
+    var sp = hc && hc.wind_speed_10m != null ? hc.wind_speed_10m : (crW ? Math.hypot(crW[0], crW[1]) : null);
+    var dir = hc && hc.wind_direction_10m != null ? hc.wind_direction_10m : (crW ? (Math.atan2(-crW[0], -crW[1]) * 180 / Math.PI + 360) % 360 : null);
+    box.querySelector('.wm-pin b').textContent = sp != null ? Math.round(sp) : '–';
+    var strongest = Math.round(Math.max.apply(null, S));
+    cap.innerHTML = '<b>Campbell River: ' + (sp != null ? compass(dir) + ' wind, ' + Math.round(sp) + ' km/h' + (hc && hc.wind_gusts_10m != null ? ', gusts ' + Math.round(hc.wind_gusts_10m) + ' km/h' : '') : 'wind unavailable') + '</b>' +
+      '<span>Streaks follow the wind right now. Strongest on the map: ' + strongest + ' km/h.</span>';
+    box.querySelector('.wm-stage').setAttribute('aria-label', 'Animated map of Vancouver Island showing the current wind. ' + cap.textContent);
+  }).catch(function(e){ if(window.console) console.warn(e); cap.innerHTML = '<span>The wind map could not be loaded right now.</span>'; });
+}
+
 
 /* ---------------- gallery ---------------- */
 function initGallery(){

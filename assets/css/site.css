@@ -388,20 +388,20 @@ html.a11y-dark .click-load{background:#141a21}
 .tn-sky{position:absolute; inset:0; z-index:-1; pointer-events:none; opacity:0; transition:opacity 1.4s ease; background:#0b1016}
 .tn-sky canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
 .tn-sky::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.10), rgba(0,0,0,.28))}
-.tonight.sky-on .tn-sky{opacity:1}
+:is(.tonight,.wx-now).sky-on .tn-sky{opacity:1}
 .tonight.sky-on{background:#0b1016; border-color:transparent}
-.tonight.sky-night.sky-clear .tn-sky{background:linear-gradient(180deg, #08101f 0%, #10203b 60%, #1b3052 100%)}
-.tonight.sky-night.sky-partly .tn-sky{background:linear-gradient(180deg, #0d1626 0%, #182539 60%, #24324a 100%)}
-.tonight.sky-day.sky-clear .tn-sky{background:linear-gradient(180deg, #2765a6 0%, #3a7fc0 55%, #5b9bd3 100%)}
-.tonight.sky-day.sky-partly .tn-sky{background:linear-gradient(180deg, #34628f 0%, #4b78a4 60%, #6a91b8 100%)}
-.tonight.sky-day.sky-cloudy .tn-sky{background:linear-gradient(180deg, #5d6878 0%, #6c7787 60%, #7d8897 100%)}
-.tonight.sky-night.sky-cloudy .tn-sky{background:linear-gradient(180deg, #1f252f 0%, #272e39 100%)}
-.tonight.sky-day.sky-rain .tn-sky{background:linear-gradient(180deg, #4a5466 0%, #4f5a6d 50%, #586377 100%)}
-.tonight.sky-night.sky-rain .tn-sky{background:linear-gradient(180deg, #1c222c 0%, #232a35 55%, #2b3340 100%)}
-.tonight.sky-day.sky-snow .tn-sky{background:linear-gradient(180deg, #6b7685 0%, #7c8796 60%, #8e98a6 100%)}
-.tonight.sky-night.sky-snow .tn-sky{background:linear-gradient(180deg, #232a34 0%, #2d3541 100%)}
-.tonight.sky-day.sky-fog .tn-sky{background:linear-gradient(180deg, #6f7781 0%, #7f8791 100%)}
-.tonight.sky-night.sky-fog .tn-sky{background:linear-gradient(180deg, #252a31 0%, #2f353d 100%)}
+:is(.tonight,.wx-now).sky-night.sky-clear .tn-sky{background:linear-gradient(180deg, #08101f 0%, #10203b 60%, #1b3052 100%)}
+:is(.tonight,.wx-now).sky-night.sky-partly .tn-sky{background:linear-gradient(180deg, #0d1626 0%, #182539 60%, #24324a 100%)}
+:is(.tonight,.wx-now).sky-day.sky-clear .tn-sky{background:linear-gradient(180deg, #2765a6 0%, #3a7fc0 55%, #5b9bd3 100%)}
+:is(.tonight,.wx-now).sky-day.sky-partly .tn-sky{background:linear-gradient(180deg, #34628f 0%, #4b78a4 60%, #6a91b8 100%)}
+:is(.tonight,.wx-now).sky-day.sky-cloudy .tn-sky{background:linear-gradient(180deg, #5d6878 0%, #6c7787 60%, #7d8897 100%)}
+:is(.tonight,.wx-now).sky-night.sky-cloudy .tn-sky{background:linear-gradient(180deg, #1f252f 0%, #272e39 100%)}
+:is(.tonight,.wx-now).sky-day.sky-rain .tn-sky{background:linear-gradient(180deg, #4a5466 0%, #4f5a6d 50%, #586377 100%)}
+:is(.tonight,.wx-now).sky-night.sky-rain .tn-sky{background:linear-gradient(180deg, #1c222c 0%, #232a35 55%, #2b3340 100%)}
+:is(.tonight,.wx-now).sky-day.sky-snow .tn-sky{background:linear-gradient(180deg, #6b7685 0%, #7c8796 60%, #8e98a6 100%)}
+:is(.tonight,.wx-now).sky-night.sky-snow .tn-sky{background:linear-gradient(180deg, #232a34 0%, #2d3541 100%)}
+:is(.tonight,.wx-now).sky-day.sky-fog .tn-sky{background:linear-gradient(180deg, #6f7781 0%, #7f8791 100%)}
+:is(.tonight,.wx-now).sky-night.sky-fog .tn-sky{background:linear-gradient(180deg, #252a31 0%, #2f353d 100%)}
 .tonight.sky-on .tn-cell{border-color:rgba(255,255,255,.14)}
 .tonight.sky-on .tn-cell .t-label{color:rgba(255,255,255,.72)}
 .tonight.sky-on .tn-sub, .tonight.sky-on .tn-now + p{color:rgba(255,255,255,.86)}
@@ -623,3 +623,78 @@ html.dark .nf-night, html.night .nf-night{fill:rgba(255,255,255,.06)}
 .nf-table tr.is-night td{background:rgba(20,30,50,.04)}
 .nf-chart[data-id="rh"]{grid-column:1/-1}
 @media (max-width:860px){ .nf-grid{grid-template-columns:1fr} }
+
+/* ---------- weather for observers (v2.12) ---------- */
+.wx-sec{background:linear-gradient(180deg,#0b1118 0%,#0f1822 100%)}
+.wx-card{background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.08); border-radius:18px; color:#e9eef4; position:relative; overflow:hidden}
+.wx-top{display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:20px; align-items:stretch}
+.wx-now{isolation:isolate; min-height:340px; display:flex}
+.wx-now .tn-sky{border-radius:inherit}
+.wx-now-body{position:relative; padding:26px 26px 22px; display:flex; flex-direction:column; width:100%}
+.wx-place{margin:0; font:600 1.05rem var(--c-sans); color:#fff}
+.wx-temp{display:flex; align-items:center; gap:14px; margin-top:6px}
+.wx-temp span{font:300 clamp(4.2rem,9vw,5.6rem)/1 var(--c-sans); letter-spacing:-.04em; color:#fff}
+.wx-cond{margin:6px 0 0; font-size:1.15rem; font-weight:600; color:#fff}
+.wx-hl{margin:4px 0 0; color:rgba(255,255,255,.82); font-size:.98rem}
+.wx-stats{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:auto 0 0; padding-top:22px}
+.wx-stats div{background:rgba(0,0,0,.22); border-radius:12px; padding:10px 12px}
+.wx-stats dt{font:600 .7rem var(--c-sans); letter-spacing:.04em; color:rgba(255,255,255,.66)}
+.wx-stats dd{margin:2px 0 0; font-weight:600; color:#fff}
+.wx-map{margin:0; display:flex; flex-direction:column}
+.wx-map-h{display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding:16px 18px 10px}
+.wx-map-h b{color:#fff; font-size:1.05rem}
+.wx-map-h span{font-size:.8rem; color:rgba(255,255,255,.6)}
+.wm-stage{position:relative; flex:1; min-height:300px; margin:0 12px; border-radius:12px; overflow:hidden; background:#16416a}
+.wm-stage canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
+.wm-pin{position:absolute; transform:translate(-50%,-50%); width:52px; height:52px; border-radius:50%; background:#fff; color:#0d141c; display:flex; flex-direction:column; align-items:center; justify-content:center; box-shadow:0 4px 18px rgba(0,0,0,.35); line-height:1}
+.wm-pin b{font-size:1.15rem} .wm-pin span{font-size:.58rem; font-weight:600; color:#4b5563; margin-top:2px}
+.wm-pin::after{content:"Campbell River"; position:absolute; top:58px; white-space:nowrap; font:600 .78rem var(--c-sans); color:#fff; text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.wm-cap{padding:12px 18px 16px; font-size:.86rem; color:rgba(255,255,255,.72)}
+.wm-cap b{display:block; color:#fff; font-size:.95rem; margin-bottom:2px}
+.wx-chart{padding:18px 18px 14px}
+.wx-seg{display:flex; gap:4px; background:rgba(0,0,0,.28); border-radius:12px; padding:4px; overflow-x:auto; scrollbar-width:none}
+.wx-seg::-webkit-scrollbar{display:none}
+.wx-seg button, .wx-sub button{flex:1; min-width:max-content; border:0; background:transparent; color:rgba(255,255,255,.78); font:600 .9rem var(--c-sans); padding:9px 14px; border-radius:9px; cursor:pointer}
+.wx-seg button[aria-pressed="true"], .wx-sub button[aria-pressed="true"]{background:rgba(255,255,255,.16); color:#fff}
+.wx-seg button:focus-visible, .wx-sub button:focus-visible{outline:2px solid var(--c-cyan); outline-offset:1px}
+.wx-head{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin:16px 2px 4px}
+.wx-head b{font:300 2.6rem/1 var(--c-sans); color:#fff; letter-spacing:-.02em}
+.wx-head span{color:rgba(255,255,255,.72); font-size:.95rem}
+.wx-icons{position:relative; height:30px; margin:6px 0 0}
+.wx-icons span{position:absolute; top:0; transform:translateX(-50%)}
+.wx-icons span.past{opacity:.4}
+.wx-plot{position:relative; touch-action:pan-y; margin-top:2px}
+.wx-plot svg{display:block; overflow:visible}
+.wx-gl{stroke:rgba(255,255,255,.09); stroke-width:1}
+.wx-tick{stroke:rgba(255,255,255,.12); stroke-width:1; stroke-dasharray:2 3}
+.wx-plot text{font:500 11px var(--c-sans); fill:rgba(255,255,255,.55)}
+.wx-plot .wx-x{text-anchor:middle} .wx-plot .wx-y{text-anchor:start}
+.wx-plot .wx-hl-t{text-anchor:middle; font-weight:700; font-size:12px; fill:#fff}
+.wx-night{fill:rgba(120,140,190,.10)}
+.wx-dew{fill:#38d6e6; opacity:.85}
+.wx-now-ln{stroke:rgba(255,255,255,.55); stroke-width:1.2}
+.wx-cross{stroke:#fff; stroke-width:1; opacity:.6}
+.wx-tip{position:absolute; top:-4px; background:rgba(16,22,30,.96); border:1px solid rgba(255,255,255,.14); color:#fff; font-size:.8rem; line-height:1.5; padding:8px 11px; border-radius:10px; pointer-events:none; min-width:150px; box-shadow:0 8px 26px rgba(0,0,0,.4)}
+.wx-tip b, .wx-tip span{display:block}
+.wx-tip-sky{display:flex !important; align-items:center; gap:6px; color:rgba(255,255,255,.8)}
+.wx-tip i, .wx-legend i{display:inline-block; width:12px; height:3px; border-radius:2px; background:var(--k); margin-right:6px; vertical-align:middle}
+.wx-sub{display:flex; gap:4px; background:rgba(0,0,0,.28); border-radius:12px; padding:4px; margin-top:10px; max-width:360px}
+.wx-sub[hidden]{display:none}
+.wx-note{margin:12px 2px 0; font-size:.86rem; color:rgba(255,255,255,.66); line-height:1.5}
+.wx-legend{display:flex; flex-wrap:wrap; gap:6px 16px; margin-bottom:6px; color:rgba(255,255,255,.8)}
+.wx-legend .wx-lg-night{width:12px; height:10px; background:rgba(120,140,190,.35); border-radius:2px}
+.wx-legend .wx-lg-dew{width:12px; height:5px; background:#38d6e6; border-radius:2px}
+.wx-chart .nf-table{margin-top:12px}
+.wx-chart .nf-table summary{color:#fff}
+.wx-chart .nf-table th, .wx-chart .nf-table td{border-color:rgba(255,255,255,.1); color:#dfe6ee}
+.wx-chart .nf-table tr.is-night td{background:rgba(120,140,190,.08)}
+.wx-chart .nf-table tr[data-past] td{opacity:.6}
+.wx-totals{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px}
+.wx-tot{padding:18px 20px; display:flex; flex-direction:column; gap:4px}
+.wx-k{font:600 .72rem var(--c-sans); color:rgba(255,255,255,.66)}
+.wx-tot b{font:300 2.2rem/1.1 var(--c-sans); color:#5fc4ff}
+.wx-tot span:last-child{font-size:.85rem; color:rgba(255,255,255,.66)}
+@media (max-width:900px){ .wx-top{grid-template-columns:1fr} .wx-now{min-height:0} .wm-stage{min-height:340px} }
+@media (max-width:560px){ .wx-seg button{padding:8px 6px; font-size:.8rem} }
+@media (max-width:700px){ .wx-totals{grid-template-columns:1fr; gap:12px} .wx-chart{padding:14px 12px 12px} .wx-now-body{padding:22px 20px 18px} }
+html.a11y-contrast .wx-card{border-color:#fff}
