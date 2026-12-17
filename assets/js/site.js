@@ -1258,7 +1258,12 @@ function initAurora(){
   var box = document.getElementById('aurora'); if(!box || !window.fetch) return;
   var body = box.querySelector('.au-body'), U = 'https://services.swpc.noaa.gov/products/';
   var get = function(u){ return fetch(u).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }).catch(function(){ return null; }); };
-  Promise.all([get(U + 'noaa-planetary-k-index.json'), get(U + 'noaa-planetary-k-index-forecast.json'), get(U + 'solar-wind/plasma-2-hour.json'), get(U + 'solar-wind/mag-2-hour.json')]).then(function(r){
+  var J = 'https://services.swpc.noaa.gov/json/rtsw/';
+  // Solar wind: try the real-time solar wind feed first, then the older 2-hour and 1-day products.
+  var firstGood = function(urls, keys){ var i = 0; var next = function(){ if(i >= urls.length) return Promise.resolve([]); return get(urls[i++]).then(function(d){ var rows = swpcRows(d); var ok = rows.some(function(x){ return keys.some(function(k){ return x[k] != null && !isNaN(parseFloat(x[k])); }); }); return ok ? rows : next(); }); }; return next(); };
+  Promise.all([get(U + 'noaa-planetary-k-index.json'), get(U + 'noaa-planetary-k-index-forecast.json'),
+    firstGood([J + 'rtsw_wind_1m.json', U + 'solar-wind/plasma-2-hour.json', U + 'solar-wind/plasma-1-day.json'], ['proton_speed', 'speed']),
+    firstGood([J + 'rtsw_mag_1m.json', U + 'solar-wind/mag-2-hour.json', U + 'solar-wind/mag-1-day.json'], ['bz_gsm'])]).then(function(r){
     var kpRows = swpcRows(r[0]), kpNow = null, kpTime = null;
     for(var i = kpRows.length - 1; i >= 0; i--){ var v = parseFloat(kpRows[i].Kp != null ? kpRows[i].Kp : kpRows[i].kp); if(!isNaN(v)){ kpNow = v; kpTime = swpcTime(kpRows[i].time_tag); break; } }
     if(kpNow == null) throw new Error('no kp');
@@ -1275,9 +1280,10 @@ function initAurora(){
       nights.push({label: n === 0 ? 'Tonight' : fmt(from, {weekday:'short'}) + ' night', kp: inN.length ? Math.max.apply(null, inN.map(function(x){ return x.kp; })) : null});
     }
     var tonight = nights[0] && nights[0].kp != null ? nights[0].kp : kpNow;
-    var pl = swpcRows(r[2]), mg = swpcRows(r[3]);
-    var last = function(rows, k){ for(var j = rows.length - 1; j >= 0; j--){ var v = parseFloat(rows[j][k]); if(!isNaN(v)) return v; } return null; };
-    var speed = last(pl, 'speed'), dens = last(pl, 'density'), bz = last(mg, 'bz_gsm');
+    var pl = r[2], mg = r[3];
+    // newest reading: the real-time feed lists newest first, the products list oldest first
+    var last = function(rows, ks){ var best = null, bt = 0; rows.forEach(function(x){ ks.forEach(function(k){ var v = parseFloat(x[k]); if(!isNaN(v)){ var t = swpcTime(x.time_tag).getTime(); if(t >= bt){ bt = t; best = v; } } }); }); return best; };
+    var speed = last(pl, ['proton_speed', 'speed']), dens = last(pl, ['proton_density', 'density']), bz = last(mg, ['bz_gsm']);
     var lvl = kpNow >= 9 ? 'Extreme storm' : kpNow >= 8 ? 'Severe storm' : kpNow >= 7 ? 'Strong storm' : kpNow >= 6 ? 'Moderate storm' : kpNow >= 5 ? 'Minor storm' : kpNow >= 4 ? 'Active' : kpNow >= 3 ? 'Unsettled' : 'Quiet';
     var k = Math.max(kpNow, tonight);
     var chance = k >= 7 ? ['Excellent', 'Aurora could reach high overhead. Get somewhere dark and look all around.'] : k >= 6 ? ['Very good', 'Bright aurora is likely in the northern sky after dark.'] : k >= 5 ? ['Good', 'Aurora is likely low in the north on a clear, dark night. Cameras will show it best.'] : k >= 4 ? ['Low', 'A faint glow low on the northern horizon is possible from a dark site. A phone camera may pick it up.'] : ['Very low', 'Too quiet for aurora this far south. You usually need Kp 5 or more from Campbell River.'];
@@ -1295,10 +1301,10 @@ function initAurora(){
         '<div><div class="au-lvl">' + lvl + '</div><p class="au-chance">Chance of seeing it tonight<b>' + chance[0] + '</b></p></div></div>' +
         '<p class="au-explain">' + chance[1] + '</p>' +
         '<p class="au-explain" style="font-size:.86rem;color:#c9f7df">The Kp index (0 to 9) measures how disturbed Earth’s magnetic field is. Measured ' + (kpTime ? fmt(kpTime, {weekday:'short', hour:'numeric', minute:'2-digit'}).replace('a.m.','AM').replace('p.m.','PM') : 'recently') + '.</p></div>' +
-      '<div><p class="au-k">What the Sun is sending right now</p><div class="au-minis">' +
-        '<div><span>Solar wind speed</span><b>' + spV[0] + '</b><em class="' + spV[2] + '">' + spV[1] + '</em></div>' +
-        '<div><span>Magnetic direction (Bz)</span><b>' + bzV[0] + '</b><em class="' + bzV[2] + '">' + bzV[1] + '</em></div>' +
-        '<div><span>Solar wind density</span><b>' + dnV[0] + '</b><em class="' + dnV[2] + '">' + dnV[1] + '</em></div></div>' +
+      '<div><p class="au-k">What the Sun is sending right now</p>' + (speed == null && bz == null && dens == null ? '<p class="au-explain">Live solar wind readings are not available from NOAA at the moment. The Kp index and forecast above and below are still current.</p>' : '<div class="au-minis">' +
+        (speed != null ? '<div><span>Solar wind speed</span><b>' + spV[0] + '</b><em class="' + spV[2] + '">' + spV[1] + '</em></div>' : '') +
+        (bz != null ? '<div><span>Magnetic direction (Bz)</span><b>' + bzV[0] + '</b><em class="' + bzV[2] + '">' + bzV[1] + '</em></div>' : '') +
+        (dens != null ? '<div><span>Solar wind density</span><b>' + dnV[0] + '</b><em class="' + dnV[2] + '">' + dnV[1] + '</em></div>' : '') + '</div>') +
         '<p class="au-explain" style="font-size:.86rem">Aurora needs fast, dense solar wind with its magnetic field pointing <b>south</b>. When all three line up, the Kp climbs, often within an hour.</p>' +
         (nights.length ? '<p class="au-k" style="margin-top:16px">Highest Kp expected each night</p><div class="au-bars">' + nights.map(function(x){ var v = x.kp == null ? 0 : x.kp; return '<div style="height:' + Math.max(10, v / maxBar * 100) + '%;background:' + col(v) + '"><small>' + (x.kp == null ? '–' : v.toFixed(1).replace('.0','')) + '</small></div>'; }).join('') + '</div><div class="au-bl">' + nights.map(function(x){ return '<span>' + x.label + '</span>'; }).join('') + '</div>' : '') +
         '<div class="au-foot"><span>Data: NOAA Space Weather Prediction Center</span><a class="btn btn-primary" href="account/">Get aurora alerts by email</a></div></div>';

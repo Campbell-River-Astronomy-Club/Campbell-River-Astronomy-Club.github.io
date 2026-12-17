@@ -797,21 +797,21 @@ html.night .tn-k svg{color:#bbb}
 .sm-sym{flex:none; width:32px; height:32px}
 @media (max-width:560px){ .sm-legend{grid-template-columns:1fr} }
 
-/* ---------- home feature for the sky map ---------- */
-.smf{background:#05080c; color:#fff; overflow:hidden}
-.smf-grid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:40px; align-items:center}
-.smf .t-h2{color:#fff} .smf .t-lede{color:#bfeff5}
-.smf-new{display:inline-block; background:var(--c-cyan); color:#05080c; font:700 .78rem var(--c-sans); padding:4px 10px; border-radius:999px; margin-bottom:10px}
-.smf-list{list-style:none; padding:0; margin:18px 0 0; display:grid; gap:10px}
-.smf-list li{padding-left:18px; position:relative; line-height:1.5}
-.smf-list li::before{content:""; position:absolute; left:0; top:.55em; width:8px; height:8px; border-radius:50%; background:var(--c-cyan)}
-.smf-find{margin-top:22px; background:#fff; color:#05080c; border-radius:14px; padding:14px 16px}
-.smf-find ol{margin:6px 0 0; padding-left:20px; line-height:1.6}
-.smf-shots{display:flex; gap:16px; justify-content:center}
-.smf-shots img{width:min(46%,250px); height:auto; border-radius:26px; border:6px solid #1a2330; box-shadow:0 20px 60px rgba(0,0,0,.6), 0 0 0 1px rgba(56,214,230,.3)}
-.smf-shots img:last-child{transform:translateY(34px)}
-@media (max-width:900px){ .smf-grid{grid-template-columns:1fr} .smf-shots{order:-1} .smf-shots img:last-child{transform:translateY(20px)} }
-
+/* ---------- home feature for the sky map (v2.15) ---------- */
+.smf-sec{background:#fff}
+.smf{display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); background:#05080c; color:#fff; border-radius:22px; overflow:hidden; text-decoration:none; border:1px solid #05080c; transition:box-shadow .2s}
+.smf:hover{box-shadow:0 0 0 3px var(--c-cyan)}
+.smf:focus-visible{outline:3px solid var(--c-cyan); outline-offset:3px}
+.smf-img{display:block; background:#060d1c}
+.smf-img img{display:block; width:100%; height:100%; object-fit:cover}
+.smf-txt{display:flex; flex-direction:column; justify-content:center; gap:10px; padding:28px 30px}
+.smf-new{align-self:flex-start; background:var(--c-cyan); color:#05080c; font:700 .74rem var(--c-sans); padding:3px 10px; border-radius:999px}
+.smf-h{font:700 clamp(1.5rem,2.6vw,2rem)/1.1 var(--c-display); color:#fff}
+.smf-p{color:#dff7fa; line-height:1.55}
+.smf-btn{align-self:flex-start; display:inline-flex; align-items:center; gap:8px; margin-top:6px; background:var(--c-cyan); color:#05080c; font:700 .95rem var(--c-sans); padding:11px 18px; border-radius:12px}
+.smf-find{font-size:.82rem; color:#bfeff5}
+.smf-find b{color:#fff}
+@media (max-width:860px){ .smf{grid-template-columns:1fr} .smf-img{aspect-ratio:5/3} .smf-txt{padding:20px 18px 22px} }
 /* ---------- aurora card ---------- */
 .au{position:relative; overflow:hidden; isolation:isolate; background:#04070b; color:#fff; border-radius:20px; border:1px solid rgba(61,220,132,.25); min-height:300px}
 .au-sky{position:absolute; inset:0; width:100%; height:100%; z-index:-1}
@@ -841,3 +841,25 @@ html.night .tn-k svg{color:#bbb}
 .au-foot a.btn{padding:9px 14px; font-size:.86rem}
 @media (max-width:900px){ .au-body{grid-template-columns:1fr; padding:20px 16px} .au-ring{width:118px; height:118px} }
 @media (max-width:480px){ .au-minis{grid-template-columns:1fr} }
+/* sky map: phone layout (v2.15) */
+.sm-short{display:none}
+.sm-dir{max-width:46%; overflow:hidden; text-overflow:ellipsis}
+@media (max-width:640px){
+  .sm-sec{padding-top:14px}
+  .sm-head p{font-size:.92rem; margin-bottom:10px}
+  .sm-top{left:8px; right:8px; top:8px; flex-wrap:wrap}
+  .sm-time b{font-size:.8rem; padding:0 4px}
+  .sm-time button{width:28px; height:28px}
+  .sm-time .sm-now{padding:0 10px; font-size:.76rem}
+  .sm-dir{font-size:.72rem; padding:5px 9px}
+  .sm-side{right:8px; top:56px; gap:4px}
+  .sm-side button{width:34px; height:30px; font-size:.74rem; border-radius:9px}
+  .sm-side [data-act="zin"]{margin-top:6px}
+  .sm-dock{padding:24px 8px 8px}
+  .sm-kit{gap:4px; overflow:visible}
+  .sm-kit button{flex:1 1 0; min-width:0; flex-direction:column; gap:2px; padding:6px 2px; border-radius:10px; font-size:.68rem}
+  .sm-kit button svg{width:20px; height:20px}
+  .sm-long{display:none} .sm-short{display:inline}
+  .sm-bestbtn{padding:9px 12px; font-size:.82rem; margin-top:6px}
+  .sm-kit-light button{flex-direction:row; font-size:.8rem; padding:8px 6px}
+}
