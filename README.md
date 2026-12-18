@@ -39,6 +39,7 @@ Forms post to a Google Apps Script web app in the club's Google account (set `FO
 
 ## Version history
 
+- 2.18 (December 17, 2026): The “Tonight over Campbell River” banner now uses the same Environment Canada GEM forecast as the rest of the weather, so its cloud and conditions match the Now card and observing score.
 - 2.17 (December 17, 2026): Aurora card reads solar wind from NOAA’s real-time feed for the active spacecraft (now SOLAR-1, as SpaceWeatherLive uses), shows when and where it was measured, and lines the Kp period up with NOAA’s 3-hour blocks.
 - 2.16 (December 17, 2026): Simpler sky map (fewer, dimmer stars; main objects only until zoomed in; bigger symbols), search for objects, Messier/NGC numbers, named stars and planets, Linden’s Pleiades as its main photo, Pleiades listed as an open cluster. Aurora card uses the same NOAA solar wind feed as SpaceWeatherLive (active spacecraft only) and shows Kp in standard notation with its 3-hour period. Home feature redesigned as a full-width band over Cal Dawson’s Orion Nebula.
 - 2.15 (December 17, 2026): Sky map fixes: correct ground when looking high (no more black screen with a strip), zoom to about 25×, more objects shown when zoomed, compact phone controls. Aurora card falls back to NOAA’s real-time solar wind feed and hides missing readings. Les Disher’s photo relabelled as the Cone Nebula (NGC 2264). Cleaner, smaller home page feature for the sky map.

@@ -311,7 +311,7 @@ function skyScene(code, cloud, isDay){
 }
 function initSkyBackdrop(box){
   var sky = box.querySelector('.tn-sky'); if(!sky || !window.fetch) return;
-  var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON + '&current=temperature_2m,weather_code,cloud_cover,is_day,wind_speed_10m&timezone=' + encodeURIComponent(TZ);
+  var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON + '&current=temperature_2m,weather_code,cloud_cover,is_day,wind_speed_10m&timezone=' + encodeURIComponent(TZ) + MODELS;
   fetch(url).then(function(r){ return r.json(); }).then(function(d){
     var c = d.current, sc = skyScene(c.weather_code, c.cloud_cover, c.is_day === 1), day = c.is_day === 1;
     box.classList.add('sky-on', 'sky-' + sc.k, day ? 'sky-day' : 'sky-night');
