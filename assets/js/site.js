@@ -210,7 +210,9 @@ function initForms(){
 }
 
 /* ---------------- time helpers (Campbell River) ---------------- */
-var TZ = 'America/Vancouver';
+// B.C. has stayed on UTC-7 all year since 2026. A fixed offset (Etc/GMT+7 means UTC-7) is right
+// even on devices whose time zone data still switches Vancouver back to UTC-8 in winter.
+var TZ = 'Etc/GMT+7', API_TZ = 'America/Vancouver';
 // Forecasts use Environment Canada's models (HRDPS, then GEM) through Open-Meteo.
 var MODELS = '&models=gem_seamless';
 var LAT = 50.02, LON = -125.25, ELEV = 20;
@@ -311,7 +313,7 @@ function skyScene(code, cloud, isDay){
 }
 function initSkyBackdrop(box){
   var sky = box.querySelector('.tn-sky'); if(!sky || !window.fetch) return;
-  var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON + '&current=temperature_2m,weather_code,cloud_cover,is_day,wind_speed_10m&timezone=' + encodeURIComponent(TZ) + MODELS;
+  var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON + '&current=temperature_2m,weather_code,cloud_cover,is_day,wind_speed_10m&timezone=' + encodeURIComponent(API_TZ) + MODELS;
   fetch(url).then(function(r){ return r.json(); }).then(function(d){
     var c = d.current, sc = skyScene(c.weather_code, c.cloud_cover, c.is_day === 1), day = c.is_day === 1;
     box.classList.add('sky-on', 'sky-' + sc.k, day ? 'sky-day' : 'sky-night');
@@ -522,7 +524,7 @@ function scoreWeather(){
   if(SCORE_DATA) return SCORE_DATA;
   var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON +
     '&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m,temperature_2m,dew_point_2m' +
-    '&timezone=' + encodeURIComponent(TZ) + '&forecast_days=9' + MODELS;
+    '&timezone=' + encodeURIComponent(API_TZ) + '&forecast_days=9' + MODELS;
   SCORE_DATA = fetch(url).then(function(r){ return r.json(); }).then(function(d){
     var h = d.hourly, off = (d.utc_offset_seconds || 0) * 1000, out = [];
     for(var i = 0; i < h.time.length; i++){
@@ -890,8 +892,19 @@ function initAccount(){
    Shows any active alert for Campbell River as a bar under the header on every
    page, using ECCC's colour-coded alerts. Wording is shown exactly as issued. */
 var ECCC_PAGE = 'https://weather.gc.ca/en/forecast/hourly/index.html?coords=50.02%2C-125.25';
+// The feed is searched by a box, which also catches the mainland zone across the water. Keep an
+// alert if it names Campbell River, or its area covers the town, or it has no usable shape.
+function alertIsLocal(f){
+  if(/campbell river/i.test((f.properties || {}).feature_name_en || '')) return true;
+  var g = f.geometry || {}, polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : null;
+  if(!polys || !polys.length) return true;
+  var inRing = function(p, r){ var c = false; for(var i = 0, j = r.length - 1; i < r.length; j = i++){ if((r[i][1] > p[1]) !== (r[j][1] > p[1]) && p[0] < (r[j][0] - r[i][0]) * (p[1] - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; } return c; };
+  return [[-125.27, 50.02], [-125.30, 50.02], [-125.26, 49.99], [-125.29, 50.05]].some(function(p){
+    return polys.some(function(rs){ return inRing(p, rs[0]) && !rs.slice(1).some(function(h){ return inRing(p, h); }); });
+  });
+}
 function initAlerts(){
-  var KEY = 'crac-alerts', cached = null;
+  var KEY = 'crac-alerts-2', cached = null;
   try{ cached = JSON.parse(sessionStorage.getItem(KEY) || 'null'); }catch(e){}
   var show = function(list){
     var old = document.getElementById('wx-alerts'); if(old) old.remove();
@@ -911,7 +924,7 @@ function initAlerts(){
     (d.features || []).forEach(function(f){
       var p = f.properties || {};
       var status = String(p.status_en || '').toLowerCase();
-      if(/ended|cancel/.test(status)) return;
+      if(/ended|cancel/.test(status) || !alertIsLocal(f)) return;
       var exp = Date.parse(p.event_end_datetime || p.expiration_datetime || '');
       if(exp && exp < now) return;
       var name = p.alert_name_en || p.alert_short_name_en || 'Weather alert';
@@ -964,7 +977,7 @@ function initWeather(){
   var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON +
     '&current=temperature_2m,apparent_temperature,weather_code,cloud_cover,is_day,wind_speed_10m,wind_gusts_10m,wind_direction_10m,relative_humidity_2m,dew_point_2m' +
     '&hourly=temperature_2m,apparent_temperature,dew_point_2m,relative_humidity_2m,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_10m,wind_gusts_10m,precipitation_probability,precipitation,weather_code,is_day' +
-    '&timezone=' + encodeURIComponent(TZ) + '&past_hours=24&forecast_hours=48' + MODELS;
+    '&timezone=' + encodeURIComponent(API_TZ) + '&past_hours=24&forecast_hours=48' + MODELS;
   var dataP = wxCache('crac-wx', 10, url);
   initWindMap(dataP);
   dataP.then(function(d){
@@ -1274,7 +1287,7 @@ function initAurora(){
     var nights = [], now = new Date();
     for(var n = 0; n < 3; n++){
       var base = new Date(now.getTime() + n * 864e5), ymd = fmt(base, {year:'numeric', month:'2-digit', day:'2-digit'});
-      var tzOff = (function(){ var s = fmt(base, {timeZoneName:'shortOffset'}).match(/GMT([+-]\d+)/); return s ? +s[1] : -8; })();
+      var tzOff = (function(){ var s = fmt(base, {timeZoneName:'shortOffset'}).match(/GMT([+-]\d+)/); return s ? +s[1] : -7; })();
       var from = new Date(Date.UTC(+ymd.slice(0,4), +ymd.slice(5,7)-1, +ymd.slice(8,10), 18 - tzOff)); var to = new Date(from.getTime() + 12*36e5);
       if(n === 0 && now > to){ continue; }
       var inN = fc.filter(function(x){ return x.t.getTime() + 3*36e5 > from.getTime() && x.t < to; });
@@ -1423,7 +1436,7 @@ function initLive(){
   // observing forecast (Open-Meteo)
   var fc = document.getElementById('forecast');
   if(fc){
-    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON + '&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation_probability&timezone=' + encodeURIComponent(TZ) + '&forecast_days=4' + MODELS;
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON + '&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation_probability&timezone=' + encodeURIComponent(API_TZ) + '&forecast_days=4' + MODELS;
     fetch(url).then(function(r){ return r.json(); }).then(function(d){
       var h = d.hourly, rows = [];
       for(var i=0;i<h.time.length;i++){

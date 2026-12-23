@@ -5,7 +5,7 @@
    positions of the Sun, Moon and planets from Astronomy Engine. */
 (function(){
 'use strict';
-var LAT = 50.02, LON = -125.25, ELEV = 20, TZ = 'America/Vancouver', D = Math.PI / 180;
+var LAT = 50.02, LON = -125.25, ELEV = 20, TZ = 'Etc/GMT+7', D = Math.PI / 180;
 var CYAN = '#38d6e6', ORANGE = '#e8a057';
 var $ = function(s, r){ return (r || document).querySelector(s); };
 var fmt = function(d, o){ return d.toLocaleString('en-CA', Object.assign({timeZone: TZ}, o)); };
@@ -246,6 +246,7 @@ function openSheet(o){
     (moons ? '<p class="sm-note">Size: ' + size + moons + '.</p>' : '') +
     (o.tk === 'st' ? '<p class="sm-note">' + (o.m <= 4.5 ? 'Visible to the eye from a dark site. ' : '') + 'Colour: ' + (o.bv < 0 ? 'blue-white, a very hot star' : o.bv < .4 ? 'white' : o.bv < .8 ? 'yellow-white, like the Sun' : o.bv < 1.2 ? 'yellow-orange' : 'orange-red, a cooler star') + '.</p>' : '<div class="sm-rates">' + KITS.map(function(k){ var r = rate(o, k[0]); return '<span class="r' + r + (k[0] === st.kit ? ' cur' : '') + '">' + kitIcon(k[0]) + k[1] + ': ' + RWORD[r] + '</span>'; }).join('') + '</div>') +
     '<p class="sm-desc">' + esc(SKY.blurbs[o.k] || TDESC[o.tk] || '') + '</p>' +
+    (o.m_id && o.m_id.replace(/\s/g, '') === 'M42' ? '<a class="sm-gal" href="objects/orion-nebula.html">How to find it, step by step</a> ' : '') +
     (ph.length ? '<a class="sm-gal" href="gallery.html">See all club photos in the gallery</a>' : '') + '</div>';
   sh.hidden = false; requestAnimationFrame(function(){ box.classList.add('sheet-open'); });
   $('.sm-close', sh).addEventListener('click', closeSheet); $('.sm-close', sh).focus({preventScroll: true});

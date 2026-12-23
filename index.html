@@ -18,9 +18,9 @@
 <link rel="icon" type="image/png" sizes="48x48" href="assets/img/brand/favicon-48.png">
 <link rel="apple-touch-icon" href="assets/img/brand/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="stylesheet" href="assets/css/fonts.css?v=2.18">
-<link rel="stylesheet" href="assets/css/chrome.css?v=2.18">
-<link rel="stylesheet" href="assets/css/site.css?v=2.18">
+<link rel="stylesheet" href="assets/css/fonts.css?v=3.0">
+<link rel="stylesheet" href="assets/css/chrome.css?v=3.0">
+<link rel="stylesheet" href="assets/css/site.css?v=3.0">
 
 <script>try{var p=JSON.parse(localStorage.getItem('crac-a11y')||'{}'),h=document.documentElement;if(p.text==='lg')h.classList.add('a11y-text-lg');if(p.text==='xl')h.classList.add('a11y-text-xl');if(p.contrast)h.classList.add('a11y-contrast');else if(p.dark)h.classList.add('a11y-dark');if(p.night||localStorage.getItem('ingress-night')==='1')h.classList.add('night');if(p.motion)h.classList.add('a11y-motion');if(p.font)h.classList.add('a11y-font');if(p.links)h.classList.add('a11y-links');if(sessionStorage.getItem('scode-splash')==='1')h.classList.add('no-splash');}catch(e){}</script>
 </head>
@@ -108,10 +108,16 @@
   <noscript><div class="c-wrap"><p>Turn on JavaScript to see tonight's sky, calculated for Campbell River.</p></div></noscript>
 </section>
 
+<section class="plan-strip" aria-labelledby="ps-h"><div class="c-wrap">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 11 13-5.5 2 4.6-13 5.5zM16.5 5.500l2.300-1 2 4.600-2.300 1M12.500 13l4 8M11 13.500 7 21M12 13v8"/></svg>
+  <div><h2 id="ps-h">Going out tonight?</h2><p>Answer two quick questions, and we’ll show you what to look at and how to find it.</p></div>
+  <div class="ps-go"><a class="btn btn-primary" href="plan.html">Plan my night</a><a class="ps-l" href="objects/orion-nebula.html">See the Orion Nebula</a></div>
+</div></section>
+
 <section class="smb" aria-labelledby="smb-h">
   <img class="smb-bg" src="assets/img/photos/cal-orion.jpg" alt="" loading="lazy">
   <div class="c-wrap smb-in">
-    <span class="t-label on-dark">New on the website</span>
+    <span class="t-label on-dark">Sky map</span>
     <h2 class="t-h2" id="smb-h">Tonight’s sky map</h2>
     <p class="t-lede">See what is above Campbell River tonight. Choose your eyes, binoculars or telescope, and the map shows the best galaxies, star clusters and nebulae to find, with club members’ photos of them.</p>
     <div class="btn-row"><a class="btn btn-primary" href="sky-map.html">Open the sky map</a><a class="btn btn-ghost" href="conditions.html">Sky conditions</a></div>
@@ -291,6 +297,7 @@
       <div class="c-foot-col"><h2>Explore</h2><ul>
         <li><a href="events.html">Events and sky calendar</a></li>
         <li><a href="conditions.html">Sky conditions</a></li>
+        <li><a href="plan.html">Plan my night</a></li>
         <li><a href="sky-map.html">Tonight’s sky map</a></li>
         <li><a href="sky-this-week.html">This week’s sky</a></li>
         <li><a href="gallery.html">Photo gallery</a></li>
@@ -316,13 +323,13 @@
     <div class="c-foot-bottom">
       <span>© <span data-year>2026</span> Campbell River Astronomy Club. All rights reserved. Member photographs © their photographers.</span>
       <nav aria-label="Legal"><a href="privacy.html">Privacy</a><a href="cookies.html">Cookies and storage</a><a href="terms.html">Terms of use</a><a href="accessibility.html">Accessibility</a><a href="sitemap.html">Site map</a></nav>
-      <span>Version 2.18, updated December 12, 2026</span>
+      <span>Version 3.0, updated December 23, 2026</span>
       <a class="c-scode" href="about.html#credits"><img src="assets/img/brand/scode-64.png" width="24" height="24" alt="">Powered by SCODE</a>
     </div>
   </div>
 </footer>
 </div>
-<script src="assets/js/astronomy.min.js?v=2.18" defer></script>
-<script src="assets/js/site.js?v=2.18" defer></script>
+<script src="assets/js/astronomy.min.js?v=3.0" defer></script>
+<script src="assets/js/site.js?v=3.0" defer></script>
 </body>
 </html>

@@ -884,3 +884,16 @@ html.night .tn-k svg{color:#bbb}
 .sm-hint{padding:10px 6px; font-size:.85rem; color:#bfeff5}
 .sm.searching .sm-top{visibility:hidden}
 @media (max-width:640px){ .sm-dir{display:none} .sm-searchbtn span{display:none} .sm-searchbtn{padding:6px 8px} }
+
+/* ---------- home: Plan my night strip (v3.0) ---------- */
+.plan-strip{background:#e3f3f6; color:#0c2a32; padding:26px 0}
+.plan-strip .c-wrap{display:flex; align-items:center; gap:24px}
+.plan-strip svg{width:58px; height:58px; flex:none; color:#0a7489}
+.plan-strip .c-wrap > div:not(.ps-go){flex:1; min-width:0}
+.plan-strip h2{margin:0; font:700 1.7rem/1.15 var(--c-display)}
+.plan-strip p{margin:4px 0 0; font-size:1.05rem}
+.ps-go{display:flex; align-items:center; gap:22px; flex:none}
+.ps-l{color:#075a6b; font-weight:600; text-underline-offset:.2em}
+html.a11y-dark .plan-strip{background:#10222a; color:#eef1f5} html.a11y-dark .ps-l, html.a11y-dark .plan-strip svg{color:#8de6f0}
+html.night .plan-strip{background:#0a0a0a; color:#f2f2f2} html.night .ps-l, html.night .plan-strip svg{color:#c8c8c8}
+@media (max-width:860px){ .plan-strip .c-wrap{flex-wrap:wrap; gap:16px} .plan-strip svg{width:46px; height:46px} .ps-go{width:100%; flex-wrap:wrap} }
