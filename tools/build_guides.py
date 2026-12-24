@@ -115,7 +115,7 @@ for n,o in enumerate(ALL):
     vs,d=views(o); ph=[]
     for p in o['photos']:
         f=f'assets/img/photos/{p[0]}.jpg'; h,w=cv2.imread(f).shape[:2]; ph.append([p[0],p[1],p[2],round(w/h,4),1 if o.get('labels') and not ph else 0])
-    J=dict(slug=o['slug'],id=o['id'],name=o['name'],the=o['the'],con=o['con'],see=vs,**{'def':d},inset=(vs[d]['i'] if o['see'][2] or 'solar' in o else IMG+'thumbs/'+o['hero']+'.jpg') if o is not ORION else IMG+'guide/scope.jpg',steps=[dict(h=a,t=b,m=marks(c)) for a,b,c in o['steps']],photos=ph,labels=o.get('labels',[]))
+    J=dict(slug=o['slug'],id=o['id'],name=o['name'],the=o['the'],con=o['con'],see=vs,**{'def':d},inset=(vs[d]['i'] if (o['see'][2] or 'solar' in o) and o['slug'] not in ('elephants-trunk-nebula','crescent-nebula','rosette-nebula','north-america-nebula') else IMG+'thumbs/'+o['hero']+'.jpg') if o is not ORION else IMG+'guide/scope.jpg',steps=[dict(h=a,t=b,m=marks(c)) for a,b,c in o['steps']],photos=ph,labels=o.get('labels',[]))
     if 'solar' in o: J['solar']=o['solar']
     else: J['ra'],J['dec']=o['pos']
     alt=e(gal.get(o['hero'],{}).get('cap') or o['tag']); same=[x for x in ALL if x is not o]; rel=sorted(same,key=lambda x:(x['kind']!=o['kind'],(ALL.index(x)-n)%len(ALL)))[:2]; rel+=[x for x in same if x not in rel and kit(x)[0] in('eyes','binoculars')][n%5:n%5+2]

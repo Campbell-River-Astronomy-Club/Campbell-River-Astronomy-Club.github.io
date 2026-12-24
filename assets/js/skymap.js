@@ -119,7 +119,13 @@ function bodies(t){ var out = [];
 
 /* ---------- drawing ---------- */
 function resize(){ var r = cv.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); dpr = Math.min(window.devicePixelRatio || 1, 2);
-  cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); dirty = true; }
+  cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); dirty = true; UI = null; }
+// The parts of the map covered by buttons, measured once per size.
+var UI = null;
+function uiBoxes(){
+  if(!UI){ var m = cv.getBoundingClientRect(); UI = []; if(!m.width) { UI = null; return []; }
+    ['.sm-time', '.sm-dir', '.sm-searchbtn', '.sm-side button', '.sm-count'].forEach(function(s){ box.querySelectorAll(s).forEach(function(e){ var r = e.getBoundingClientRect(); if(r.width) UI.push([r.left - m.left - 4, r.top - m.top - 4, r.right - m.left + 4, r.bottom - m.top + 4]); }); }); }
+  return UI.slice(); }
 function draw(){
   if(!SKY) return;
   var g = ctx; g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -142,11 +148,14 @@ function draw(){
     var r = Math.max(.5, (2.4 - .4*s[2]) * Math.min(1.5, Math.pow(zoom, .25))); g.globalAlpha = Math.min(.85, .35 + (magLim - s[2]) * .18);
     g.fillStyle = bv(s[3]); g.beginPath(); g.arc(p[0], p[1], r, 0, 6.2832); g.fill(); });
   g.globalAlpha = 1;
-  // constellation and star names
-  g.textAlign = 'center'; g.font = '500 11.5px "IBM Plex Sans",system-ui,sans-serif'; g.fillStyle = 'rgba(190,214,240,' + (0.4 + .2*dark) + ')';
-  SKY.cons.forEach(function(c){ var p = pr(c[1], c[2]); if(p && p[2] > .1 && p[3] > .5) g.fillText(c[0], p[0], p[1] + 18); });
-  g.textAlign = 'left'; g.font = '500 11px "IBM Plex Sans",system-ui,sans-serif'; g.fillStyle = 'rgba(255,255,255,.6)';
-  SKY.names.forEach(function(s){ if(zoom < 1.5 && s[3] > 1) return; var p = pr(s[1], s[2]); if(p && p[2] > .05) g.fillText(s[0], p[0] + 7, p[1] - 6); });
+  // Names are placed at the end, most important first, only where they fit: inside the map,
+  // clear of the buttons and clear of each other.
+  var placed = uiBoxes(), F = '"IBM Plex Sans",system-ui,sans-serif';
+  var put = function(t, font, color, spots, glow){ g.font = font + F; var w = g.measureText(t).width;
+    for(var i = 0; i < spots.length; i++){ var x = spots[i][2] === 'r' ? spots[i][0] - w : spots[i][2] === 'c' ? spots[i][0] - w/2 : spots[i][0], y = spots[i][1], b = [x - 4, y - 13, x + w + 4, y + 5];
+      if(b[0] < 4 || b[2] > W - 4 || b[1] < 4 || b[3] > H - 4 || placed.some(function(q){ return b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]; })) continue;
+      placed.push(b); g.textAlign = 'left'; g.fillStyle = color; if(glow){ g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 4; } g.fillText(t, x, y); g.shadowBlur = 0; return; } };
+  var beside = function(p, d){ return [[p[0] + d, p[1] + 4], [p[0] - d, p[1] + 4, 'r'], [p[0], p[1] + d + 9, 'c'], [p[0], p[1] - d - 1, 'c']]; };
   // deep sky objects
   drawn = []; var cand = [];
   OBJ.forEach(function(o){ var p = pr(o.ra, o.dec); if(!p || p[2] < 0.02 || p[0] < -20 || p[0] > W+20 || p[1] < -20 || p[1] > H+20) return;
@@ -158,13 +167,11 @@ function draw(){
   cand = cand.filter(function(c){ return c[2] < 2 ? true : keep.has(c[0]); });
   cand.sort(function(a, b){ return a[2] - b[2] || b[0].m - a[0].m; });
   var labels = cand.filter(function(c){ return c[2] === 2 && c[0].n; }).sort(function(a, b){ return b[3] - a[3]; }).slice(0, zoom > 4 ? 80 : Math.round(16 * Math.min(3, zoom)));
-  var lset = new Set(labels.map(function(c){ return c[0]; })), placed = [];
+  
   cand.forEach(function(c){ var o = c[0], p = c[1], good = c[2] === 2, s = good ? 28 : 18, img = SYM[(good ? 'c' : 'o') + o.tk];
     g.globalAlpha = good ? 1 : .65; if(img && img.complete) g.drawImage(img, p[0] - s/2, p[1] - s/2, s, s); g.globalAlpha = 1;
-    drawn.push([p[0], p[1], o]);
-    if(lset.has(o)){ var lab = o.n, w = g.measureText(lab).width, bx = [p[0] + 13, p[1] - 9, p[0] + 19 + w, p[1] + 8];
-      if(!placed.some(function(q){ return bx[0] < q[2] && bx[2] > q[0] && bx[1] < q[3] && bx[3] > q[1]; })){ placed.push(bx);
-        g.font = '600 12px "IBM Plex Sans",system-ui,sans-serif'; g.fillStyle = '#8ff0f9'; g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 4; g.fillText(lab, p[0] + 15, p[1] + 4); g.shadowBlur = 0; } } });
+    drawn.push([p[0], p[1], o]); });
+  var bodyNames = [];
   // Moon and planets
   bodies(st.time).forEach(function(b){ var p = pr(b.ra, b.dec); if(!p || p[2] < -0.02) return; BY[b.k] = Object.assign(BY[b.k] || {}, b); var o = BY[b.k];
     if(b.k === 'MOON'){ var ph = A.MoonPhase(st.time), ill = A.Illumination(A.Body.Moon, st.time).phase_fraction, R = Math.max(9, 9 * Math.sqrt(zoom));
@@ -174,8 +181,14 @@ function draw(){
       g.fillStyle = ill < 0.5 ? '#20283a' : '#efe9da'; g.beginPath(); g.ellipse(p[0], p[1], Math.max(.01, ex), R, 0, 0, 6.2832); g.fill();
       if(ill < 0.5){ g.fillStyle = '#20283a'; g.beginPath(); g.arc(p[0], p[1], R, Math.PI/2, -Math.PI/2, sgn < 0); g.closePath(); g.fill(); } }
     else { g.fillStyle = '#ffeab5'; g.shadowColor = 'rgba(255,230,170,.8)'; g.shadowBlur = 8; g.beginPath(); g.arc(p[0], p[1], Math.max(2.4, 4 - 0.4*b.m), 0, 6.2832); g.fill(); g.shadowBlur = 0; }
-    g.font = '600 13px "IBM Plex Sans",system-ui,sans-serif'; g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText(b.n, p[0] + 12, p[1] + 4);
+    bodyNames.push([b.n, p, b.k === 'MOON' ? Math.max(9, 9 * Math.sqrt(zoom)) + 5 : 12]);
     drawn.push([p[0], p[1], o]); });
+  var zen = P(0, Math.PI/2); if(zen) placed.push([zen[0] - 8, zen[1] - 20, zen[0] + 66, zen[1] + 8]);
+  bodyNames.forEach(function(b){ put(b[0], '600 13px ', '#fff', beside(b[1], b[2]), 1); });
+  labels.forEach(function(c){ put(c[0].n, '600 12px ', '#8ff0f9', beside(c[1], 16), 1); });
+  SKY.names.forEach(function(s){ if(zoom < 1.5 && s[3] > 1) return; var p = pr(s[1], s[2]); if(p && p[2] > .05) put(s[0], '500 11px ', 'rgba(255,255,255,.7)', beside(p, 8)); });
+  cand.forEach(function(c){ placed.push([c[1][0] - 10, c[1][1] - 10, c[1][0] + 10, c[1][1] + 10]); });
+  SKY.cons.forEach(function(c){ var p = pr(c[1], c[2]); if(p && p[2] > .19 && p[3] > .5) put(c[0], '500 11.5px ', 'rgba(190,214,240,' + (0.45 + .2*dark) + ')', [[p[0], p[1] + 18, 'c'], [p[0], p[1] - 4, 'c']]); });
   // selection
   if(st.sel){ var sp = pr(st.sel.ra, st.sel.dec); if(sp){ g.strokeStyle = '#fff'; g.lineWidth = 2; g.setLineDash([5, 4]); g.beginPath(); g.arc(sp[0], sp[1], 21, 0, 6.2832); g.stroke(); g.setLineDash([]); } }
   // ground
