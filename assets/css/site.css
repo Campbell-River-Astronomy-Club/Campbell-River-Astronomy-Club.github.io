@@ -6,6 +6,7 @@ body{margin:0; background:var(--c-paper); color:var(--c-ink); font:400 1.0625rem
 img{max-width:100%; height:auto}
 a{color:var(--c-brand); text-underline-offset:0.18em}
 a:hover{color:var(--c-brand-hover)}
+a[href^="mailto:"]{overflow-wrap:anywhere}
 :focus-visible{outline:2px solid var(--c-brand); outline-offset:3px}
 h1,h2,h3,h4{font-family:var(--c-display); font-weight:700; line-height:1.08; color:var(--c-ink); margin:0; letter-spacing:-0.005em}
 p{margin:0 0 1.05em}
@@ -44,7 +45,7 @@ p{margin:0 0 1.05em}
 .grid-2.split-c{grid-template-columns:minmax(0,1.3fr) minmax(0,0.7fr)}
 .grid-2.split-d{grid-template-columns:minmax(0,0.75fr) minmax(0,1.25fr)}
 .grid-2.top{align-items:start} .grid-2.mid{align-items:center}
-@media (max-width:980px){.grid-3,.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))} .grid-2,.grid-2.split-a,.grid-2.split-b,.grid-2.split-c,.grid-2.split-d{grid-template-columns:1fr; gap:36px}}
+@media (max-width:980px){.grid-3,.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))} .grid-2,.grid-2.split-a,.grid-2.split-b,.grid-2.split-c,.grid-2.split-d{grid-template-columns:minmax(0,1fr); gap:36px} .facts dd{overflow-wrap:anywhere}}
 @media (max-width:620px){.grid-3,.grid-4{grid-template-columns:1fr} .sec{padding:64px 0}}
 .prose{max-width:70ch}
 .prose h2{font-size:1.75rem; margin:2.2em 0 0.6em}
