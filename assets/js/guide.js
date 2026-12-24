@@ -33,7 +33,7 @@ function setNight(k){sunset=k?A.SearchRiseSet('Sun',obs,-1,new Date(+first+k*864
 setNight(0);
 let DATA=null,pin=false;
 
-const load=()=>fetch(R+'assets/data/guide.json?v=3.3').then(r=>r.json()).then(async d=>{DATA=d;try{await document.fonts.ready}catch(e){}});
+const load=()=>fetch(R+'assets/data/guide.json?v=3.4').then(r=>r.json()).then(async d=>{DATA=d;try{await document.fonts.ready}catch(e){}});
 const onW=f=>{let w=innerWidth;new ResizeObserver(()=>{if(innerWidth!==w){w=innerWidth;f()}}).observe(document.body)};
 
 const upText=()=>{if(!span.length)return null;return span[0]-dusk<4e5&&dawn-span.at(-1)<4e5?'all night':`${tm(r5(span[0]))} to ${tm(r5(span.at(-1)))}`};

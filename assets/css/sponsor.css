@@ -146,3 +146,15 @@ html.a11y-dark .sp-form,html.a11y-dark .sp-tile.ask{background:var(--c-paper-2)}
 html.night .sp-stage,html.night .sp-why img,html.night .sp-tile img,html.night .page-hero.sp-hero > img{filter:url(#nightred)}
 html.night .sp-tabs button[aria-pressed=true]{background:#5e130d; border-color:#ff8a80}
 html.night .sp-lv article.top{background:#0a0a0a}
+
+/* home page strip: current sponsors and one button */
+.sp-strip{background:var(--c-paper-2); border-top:1px solid var(--c-line); border-bottom:1px solid var(--c-line); padding:30px 0}
+.sp-strip .c-wrap{display:flex; align-items:center; gap:24px 48px}
+.sp-strip ul{list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:20px 48px; flex:1}
+.sp-strip li a{display:flex; flex-direction:column; align-items:center; gap:8px; color:var(--c-ink); text-decoration:none}
+.sp-strip li a:hover b{text-decoration:underline; text-underline-offset:.18em}
+.sp-strip img{height:68px; width:auto}
+.sp-strip b{font:600 .92rem/1.2 var(--c-sans); text-align:center}
+.sp-strip .btn{flex:none}
+@media (max-width:760px){.sp-strip .c-wrap{flex-direction:column; align-items:stretch; gap:20px} .sp-strip ul{display:grid; grid-template-columns:1fr 1fr; gap:16px}}
+html.night .sp-strip img{filter:url(#nightred)}

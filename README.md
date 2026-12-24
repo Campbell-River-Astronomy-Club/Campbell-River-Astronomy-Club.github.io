@@ -39,6 +39,7 @@ Forms post to a Google Apps Script web app in the club's Google account (set `FO
 
 ## Version history
 
+- 3.4 (December 23, 2026): The home page sponsor section is now a compact strip higher up the page, with current sponsors and a Become a sponsor button.
 - 3.3 (December 23, 2026): Sponsor page (sponsor.html) with four levels, a live preview of a business name or logo, the 2027 goal and an enquiry form (posts form=sponsor to the club server). SCODE Technologies added as a sponsor. Sponsor spots on the home, About and Events pages, and a footer link on every page.
 - 3.2 (December 23, 2026): Square corners on every page to match the rest of the design (real circles, such as the Moon and the eyepiece view, stay round). Sky guide charts and the sky map now place every name inside the chart, clear of buttons and other names, on any screen size. The “Up tonight” curve stays in its box, and faint nebulae show a club photo in the last step instead of an almost black circle.
 - 3.1 (December 23, 2026): 24 more sky guides (25 in all) with a page to browse them (objects/), linked from the menu, home page, sky map, gallery, Plan my night and This week’s sky. New site search in the header (also / or Ctrl+K), with typo help and everyday words; it runs in the browser and sends nothing. Guides come from tools/guides_data.py through tools/build_guides.py. Run tools/build_search.py after editing pages so search stays up to date.
