@@ -86,8 +86,24 @@ document.addEventListener('DOMContentLoaded', function(){
   initEmbeds(); initForms(); initGallery(); initAccount(); sendQueued();
   if(window.Astronomy){ initTonight(); initSkyEvents(); initScore(); initWeek(); }
   initWeather(); initAlerts(); initAurora();
+  initSiteSearch();
   initLive();
 });
+
+/* ---------------- site search (v3.1): loads assets/js/search.js the first time it is opened ---------------- */
+function initSiteSearch(){
+  var btn = document.getElementById('c-search-btn'), me = document.querySelector('script[src*="assets/js/site.js"]'), loading = false; if(!btn || !me || !window.HTMLDialogElement){ if(btn) btn.hidden = true; return; }
+  var open = function(){
+    if(window.cracSearch) return window.cracSearch.open(btn); if(loading) return; loading = true;
+    var s = document.createElement('script'); s.src = me.getAttribute('src').replace('site.js', 'search.js');
+    s.onload = function(){ loading = false; window.cracSearch.open(btn); }; s.onerror = function(){ loading = false; s.remove(); }; document.head.appendChild(s);
+  };
+  btn.addEventListener('click', open);
+  document.addEventListener('keydown', function(e){
+    var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
+    if((e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && !document.querySelector('dialog[open]')) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')){ e.preventDefault(); open(); }
+  });
+}
 
 /* ---------------- click-to-load embeds (privacy: Google only loads when asked) ---------------- */
 function initEmbeds(){
@@ -208,6 +224,8 @@ function initForms(){
     });
   });
 }
+
+window.CRAC_GUIDES = {"key":{"NGC1976":"orion-nebula","M45":"pleiades","NGC224":"andromeda-galaxy","B33":"horsehead-nebula","NGC2244":"rosette-nebula","NGC2264":"cone-nebula","NGC1499":"california-nebula","NGC869":"double-cluster","IC1805":"heart-and-soul-nebulae","NGC281":"pac-man-nebula","IC1396":"elephants-trunk-nebula","SH2157":"lobster-claw-nebula","NGC598":"triangulum-galaxy","NGC5194":"whirlpool-galaxy","NGC5457":"pinwheel-galaxy","NGC3627":"leo-triplet","NGC6205":"great-hercules-cluster","NGC6720":"ring-nebula","NGC6853":"dumbbell-nebula","NGC7000":"north-america-nebula","NGC6992":"veil-nebula","NGC6888":"crescent-nebula","MOON":"moon","JUPITER":"jupiter","SATURN":"saturn","NGC884":"double-cluster","IC1848":"heart-and-soul-nebulae","NGC6960":"veil-nebula","NGC3623":"leo-triplet","NGC3628":"leo-triplet","NGC5195":"whirlpool-galaxy","IC434":"horsehead-nebula"},"id":{"M42":"orion-nebula","M45":"pleiades","M31":"andromeda-galaxy","B33":"horsehead-nebula","NGC 2244":"rosette-nebula","NGC 2264":"cone-nebula","NGC 1499":"california-nebula","NGC 869/884":"double-cluster","IC 1805":"heart-and-soul-nebulae","NGC 281":"pac-man-nebula","IC 1396":"elephants-trunk-nebula","SH2157":"lobster-claw-nebula","M33":"triangulum-galaxy","M51":"whirlpool-galaxy","M101":"pinwheel-galaxy","M65/M66":"leo-triplet","M13":"great-hercules-cluster","M57":"ring-nebula","M27":"dumbbell-nebula","NGC 7000":"north-america-nebula","NGC 6960":"veil-nebula","NGC 6888":"crescent-nebula","Moon":"moon","Jupiter":"jupiter","Saturn":"saturn"},"photo":{"cal-orion":"orion-nebula","orion":"orion-nebula","orion-newt":"orion-nebula","eyepiece-orion":"orion-nebula","pleiades":"pleiades","cal-pleiades":"pleiades","cal-andromeda":"andromeda-galaxy","andromeda":"andromeda-galaxy","cal-horsehead":"horsehead-nebula","horsehead":"horsehead-nebula","rosette":"rosette-nebula","les-cone":"cone-nebula","california":"california-nebula","double-cluster":"double-cluster","heart-soul":"heart-and-soul-nebulae","heart":"heart-and-soul-nebulae","soul":"heart-and-soul-nebulae","pacman":"pac-man-nebula","cal-elephants-trunk":"elephants-trunk-nebula","elephants-trunk":"elephants-trunk-nebula","les-lobster-claw":"lobster-claw-nebula","triangulum":"triangulum-galaxy","les-whirlpool":"whirlpool-galaxy","whirlpool":"whirlpool-galaxy","les-pinwheel":"pinwheel-galaxy","leo-triplet":"leo-triplet","leo-triplet-2026":"leo-triplet","m13":"great-hercules-cluster","m13-early":"great-hercules-cluster","ring":"ring-nebula","dumbbell":"dumbbell-nebula","eyepiece-dumbbell":"dumbbell-nebula","cal-north-america":"north-america-nebula","north-america":"north-america-nebula","north-america-2":"north-america-nebula","cal-veil":"veil-nebula","veil":"veil-nebula","cal-crescent":"crescent-nebula","crescent":"crescent-nebula","moon-clavius":"moon","moon-terminator":"moon","moon-gibbous-nov":"moon","moon-full":"moon","blood-moon":"moon","cal-jupiter":"jupiter","jupiter":"jupiter","jupiter-4":"jupiter","saturn":"saturn"}}; // made by tools/build_guides.py
 
 /* ---------------- time helpers (Campbell River) ---------------- */
 // B.C. has stayed on UTC-7 all year since 2026. A fixed offset (Etc/GMT+7 means UTC-7) is right
@@ -780,7 +798,7 @@ function initWeek(){
         '<ul class="tg-kit">' + o.kit.map(function(k){ return '<li>' + KIT[k] + '</li>'; }).join('') + '</ul>' +
         '<p class="tg-where"><b>' + where(c.top.alt, c.top.az) + '</b> at ' + tm(c.top.t) + '.</p>' +
         '<p class="tg-blurb">' + o.blurb + (moonBright && c.faint ? ' Best once the Moon has set.' : '') + '</p>' +
-        (o.photo ? '<p class="tg-credit">Photo: ' + o.photo.by + ', club member. <a href="' + R + 'gallery.html">Gallery</a></p>' : '') + '</div></article>';
+        (CRAC_GUIDES.id[o.id] ? '<p class="tg-credit"><a href="' + R + 'objects/' + CRAC_GUIDES.id[o.id] + '.html">Read the sky guide</a></p>' : '') + (o.photo ? '<p class="tg-credit">Photo: ' + o.photo.by + ', club member. <a href="' + R + 'gallery.html">Gallery</a></p>' : '') + '</div></article>';
     }).join('');
     var btns = $$('.kit-filter button');
     btns.forEach(function(b){ b.addEventListener('click', function(){
@@ -1386,12 +1404,15 @@ function initGallery(){
     $('img', lb).src = 'assets/img/photos/' + it.id + '.jpg';
     $('img', lb).alt = it.title + (it.cap ? '. ' + it.cap : '');
     $('h2', lb).textContent = it.title;
-    $('.lb-desc', lb).textContent = it.cap || '';
+    $('.lb-desc', lb).textContent = it.cap ? it.cap + ' ' : '';
+    if(CRAC_GUIDES.photo[it.id]){ var ga = document.createElement('a'); ga.href = 'objects/' + CRAC_GUIDES.photo[it.id] + '.html'; ga.textContent = 'Read the sky guide'; $('.lb-desc', lb).appendChild(ga); }
     $('.t-meta', lb).textContent = (it.by === 'NASA' ? 'Image credit: NASA. Used under NASA media usage guidelines.' : 'Photo: ' + it.by + '. © ' + it.by + ', all rights reserved.') + ' Image ' + (idx+1) + ' of ' + visible.length + '.';
   }
   function open(i){ lastFocus = document.activeElement; show(i); lb.classList.add('open'); document.body.style.overflow = 'hidden'; $('.lb-close', lb).focus(); }
   function close(){ lb.classList.remove('open'); document.body.style.overflow = ''; if(lastFocus) lastFocus.focus(); }
   g.addEventListener('click', function(e){ var b = e.target.closest('button[data-i]'); if(b) open(+b.dataset.i); });
+  var fromHash = function(){ var h = location.hash.match(/^#photo=([\w-]+)$/); if(!h) return; cur = 'all'; render(); var i = items.findIndex(function(x){ return x.id === h[1]; }); if(i >= 0) open(i); }; // links from search
+  window.addEventListener('hashchange', fromHash);
   $('.lb-close', lb).addEventListener('click', close);
   $('.lb-prev', lb).addEventListener('click', function(){ show(idx-1); });
   $('.lb-next', lb).addEventListener('click', function(){ show(idx+1); });
@@ -1408,6 +1429,7 @@ function initGallery(){
     }
   });
   render();
+  fromHash();
 }
 
 /* ---------------- live data (Sky Conditions page) ---------------- */

@@ -18,9 +18,9 @@
 <link rel="icon" type="image/png" sizes="48x48" href="assets/img/brand/favicon-48.png">
 <link rel="apple-touch-icon" href="assets/img/brand/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="stylesheet" href="assets/css/fonts.css?v=3.0">
-<link rel="stylesheet" href="assets/css/chrome.css?v=3.0">
-<link rel="stylesheet" href="assets/css/site.css?v=3.0">
+<link rel="stylesheet" href="assets/css/fonts.css?v=3.1">
+<link rel="stylesheet" href="assets/css/chrome.css?v=3.1">
+<link rel="stylesheet" href="assets/css/site.css?v=3.1">
 
 <script>try{var p=JSON.parse(localStorage.getItem('crac-a11y')||'{}'),h=document.documentElement;if(p.text==='lg')h.classList.add('a11y-text-lg');if(p.text==='xl')h.classList.add('a11y-text-xl');if(p.contrast)h.classList.add('a11y-contrast');else if(p.dark)h.classList.add('a11y-dark');if(p.night||localStorage.getItem('ingress-night')==='1')h.classList.add('night');if(p.motion)h.classList.add('a11y-motion');if(p.font)h.classList.add('a11y-font');if(p.links)h.classList.add('a11y-links');if(sessionStorage.getItem('scode-splash')==='1')h.classList.add('no-splash');}catch(e){}</script>
 </head>
@@ -61,9 +61,10 @@
       <img src="assets/img/brand/crac-logo-96.png" width="46" height="46" alt="">
       <span><b>Campbell River Astronomy Club</b><small>Vancouver Island, British Columbia</small></span>
     </a>
-    <nav class="c-nav" id="c-nav" aria-label="Main"><a href="events.html">Events</a><a href="conditions.html">Sky Conditions</a><a href="join.html">Join</a><a href="gallery.html">Gallery</a><a href="publications.html">Publications</a><a href="ingress/">Research</a><a href="about.html">About</a></nav>
+    <nav class="c-nav" id="c-nav" aria-label="Main"><a href="events.html">Events</a><a href="conditions.html">Sky Conditions</a><a href="objects/">Sky Guides</a><a href="join.html">Join</a><a href="gallery.html">Gallery</a><a href="publications.html">Publications</a><a href="ingress/">Research</a><a href="about.html">About</a><a class="c-nav-acct" href="account/">Member sign in</a></nav>
     <div class="c-tools">
-      <button class="c-iconbtn" id="c-a11y-btn" type="button" aria-expanded="false" aria-controls="c-a11y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="6.6" r="1.4" fill="currentColor" stroke="none"/><path d="M7 9.5l5 1 5-1M12 10.5v4M12 14.5l-2.6 4.2M12 14.5l2.6 4.2"/></svg><span class="c-a11y-label">Accessibility</span></button>
+      <button class="c-iconbtn c-searchbtn" id="c-search-btn" type="button" aria-label="Search this site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.500 15.500 21 21"/></svg><span class="c-search-label">Search</span></button>
+      <button class="c-iconbtn" id="c-a11y-btn" type="button" aria-label="Accessibility settings" title="Accessibility settings" aria-expanded="false" aria-controls="c-a11y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="6.6" r="1.4" fill="currentColor" stroke="none"/><path d="M7 9.5l5 1 5-1M12 10.5v4M12 14.5l-2.6 4.2M12 14.5l2.6 4.2"/></svg><span class="c-a11y-label">Accessibility</span></button>
       <a class="c-iconbtn c-acct" href="account/" aria-label="Member sign in" title="Member sign in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="c-acct-label">Sign in</span></a>
       <a class="c-join" href="join.html#membership">Join free</a>
       <button class="c-iconbtn c-menu-btn" id="c-menu-btn" type="button" aria-expanded="false" aria-controls="c-nav" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -110,6 +111,7 @@
         <li><a href="events.html">Events and sky calendar</a></li>
         <li><a href="conditions.html">Sky conditions</a></li>
         <li><a href="plan.html">Plan my night</a></li>
+        <li><a href="objects/">Sky guides</a></li>
         <li><a href="sky-map.html">Tonight’s sky map</a></li>
         <li><a href="sky-this-week.html">This week’s sky</a></li>
         <li><a href="gallery.html">Photo gallery</a></li>
@@ -135,12 +137,12 @@
     <div class="c-foot-bottom">
       <span>© <span data-year>2026</span> Campbell River Astronomy Club. All rights reserved. Member photographs © their photographers.</span>
       <nav aria-label="Legal"><a href="privacy.html">Privacy</a><a href="cookies.html">Cookies and storage</a><a href="terms.html">Terms of use</a><a href="accessibility.html">Accessibility</a><a href="sitemap.html">Site map</a></nav>
-      <span>Version 3.0, updated December 23, 2026</span>
+      <span>Version 3.1, updated December 23, 2026</span>
       <a class="c-scode" href="about.html#credits"><img src="assets/img/brand/scode-64.png" width="24" height="24" alt="">Powered by SCODE</a>
     </div>
   </div>
 </footer>
 </div>
-<script src="assets/js/site.js?v=3.0" defer></script>
+<script src="assets/js/site.js?v=3.1" defer></script>
 </body>
 </html>
